@@ -5,6 +5,7 @@ import { ISLANDS } from '../sim/islands.ts';
 import type { App } from './app.ts';
 import { ask, btn, closeAll, d, h, refill, sheet, svg, toast } from './dom.ts';
 import { draw } from './portrait.ts';
+import { I as ICON } from './icons.ts';
 import { bands } from './charts.ts';
 import { speciesHue } from './tint.ts';
 
