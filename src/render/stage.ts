@@ -7,8 +7,8 @@ import { cl, mix, ss } from './parts.ts';
 const C = (k: string) => new THREE.Color(k), V3 = THREE.Vector3;
 /** three keys, in linear light: noon, the last warm light, midnight */
 const KEY = {
-  sun: [C('#fff0dc'), C('#ffb27a'), C('#6f92ff')], sky: [C('#cfd8e8'), C('#c39ab4'), C('#23407c')], gr: [C('#4a4038'), C('#4a3630'), C('#160a2c')], rim: [C('#ff9a50'), C('#ff8a5c'), C('#a04cff')],
-  usky: [C('#c9d6e2'), C('#8f6f94'), C('#0a1c48')], hor: [C('#ffd9a8'), C('#ff9a5c'), C('#0c4560')], deep: [C('#0f5f74'), C('#16405c'), C('#02131f')], shal: [C('#4fb8ae'), C('#5f8f95'), C('#07485a')], tint: [C('#fffaf4'), C('#fff2e6'), C('#f2f8ff')],
+  sun: [C('#fff0dc'), C('#ffc9a0'), C('#6f92ff')], sky: [C('#cfd8e8'), C('#a7a6d2'), C('#23407c')], gr: [C('#4a4038'), C('#453a40'), C('#160a2c')], rim: [C('#ff9a50'), C('#ff9c7c'), C('#a04cff')],
+  usky: [C('#c9d6e2'), C('#8f6f94'), C('#0a1c48')], hor: [C('#ffd9a8'), C('#ffb48a'), C('#0c4560')], deep: [C('#0f5f74'), C('#16405c'), C('#02131f')], shal: [C('#4fb8ae'), C('#5f8f95'), C('#07485a')], tint: [C('#fffaf4'), C('#fbf3f2'), C('#f2f8ff')],
 };
 export const blend3 = (a: number, b: number, c: number, n: number) => n < 0.45 ? mix(a, b, ss(0, 0.45, n)) : mix(b, c, ss(0.45, 1, n));
 export function key(k: keyof typeof KEY, n: number, out: THREE.Color) { const [a, b, c] = KEY[k]; return n < 0.45 ? out.copy(a).lerp(b, ss(0, 0.45, n)) : out.copy(b).lerp(c, ss(0.45, 1, n)); }

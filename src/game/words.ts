@@ -17,6 +17,7 @@ export const colour = (m: ArrayLike<number>) => { const s = m[G.sat] / 255, l = 
 export type Diet = 'grazer' | 'browser' | 'reed-eater' | 'root-digger' | 'hunter' | 'scavenger';
 export function diet(m: ArrayLike<number>, meat?: number): Diet { if (m[G.diet] > 110 || (meat ?? 0) > 0.4) return m[G.jaws] > 90 || m[G.size] > 110 ? 'hunter' : 'scavenger'; if (m[G.web] > 110) return 'reed-eater'; if (m[G.jaws] > 130) return 'root-digger'; if (m[G.neck] > 110) return 'browser'; return 'grazer'; }
 const HAB: Record<number, string> = { 0: 'sea', 1: 'shallows', 2: 'beach', 3: 'meadow', 4: 'forest', 5: 'marsh', 6: 'dry land', 7: 'mountain' }; export const home = (b: number[]) => { let k = 3, v = -1; b.forEach((x, i) => { if (x > v) { v = x; k = i; } }); return k; }; export const place = (k: number) => 'the ' + (HAB[k] ?? BIOMES[k]);
+export const BIO = ['the sea', 'the shallows', 'the beach', 'the meadow', 'the forest', 'the marsh', 'dry land', 'the mountain'];
 /** where on the island a grid spot is, in words a neighbour would use */
 export const where = (x: number, y: number) => { const dx = x - 32, dy = y - 32, r = Math.hypot(dx, dy); if (r < 8) return 'in the middle of the island'; const a = Math.atan2(dy, dx), i = Math.round((a + Math.PI) / (Math.PI / 4)) % 8; return (r > 21 ? 'on the ' : 'towards the ') + ['west', 'north-west', 'north', 'north-east', 'east', 'south-east', 'south', 'south-west'][i] + (r > 21 ? ' shore' : ''); };
 

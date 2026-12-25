@@ -49,7 +49,7 @@ export class View {
 float n=fb(vWp*1.6),n2=fb(vWp*5.),gr=vn(vWp*24.),h=vWp.y-uSea*.9,sl=1.-vNn.y;
 vec3 soil=mix(vec3(.30,.175,.085),vec3(.135,.085,.045),smoothstep(.25,.7,a.z)),dry=vec3(.50,.36,.185),mud=vec3(.085,.075,.038),sand=vec3(.74,.57,.30);
 vec3 k=mix(dry,soil,smoothstep(.12,.42,a.z));k=mix(k,mud,smoothstep(.62,.9,a.z)*.8);
-vec3 g1=mix(vec3(.30,.33,.07),vec3(.135,.29,.045),smoothstep(.25,.6,a.z)),g2=mix(vec3(.24,.27,.06),vec3(.055,.17,.03),smoothstep(.3,.7,a.z));float cov=smoothstep(.02,.42,a.x+(n2-.5)*.22);k=mix(k,mix(g1,g2,smoothstep(.35,.7,n)),cov*.96);k=mix(k,vec3(.045,.115,.03),smoothstep(.15,.7,a.y)*.62);
+vec3 g1=mix(vec3(.30,.33,.07),vec3(.135,.29,.045),smoothstep(.25,.6,a.z)),g2=mix(vec3(.24,.27,.06),vec3(.055,.17,.03),smoothstep(.3,.7,a.z));float cov=smoothstep(.0,.2,a.x+(n2-.5)*.12);k=mix(k,mix(g1,g2,smoothstep(.35,.7,n)),cov*.96);k=mix(k,vec3(.045,.115,.03),smoothstep(.15,.7,a.y)*.62);
 k=mix(k,sand,smoothstep(.30,.10,h+(n-.5)*.22)*smoothstep(.95,.55,a.z*(1.-.5*step(h,.12))));
 k=mix(k,vec3(.31,.24,.155),smoothstep(.10,.9,b.x+(n2-.5)*.25)*.85*step(.0,h));
 float dg=smoothstep(.25,.75,b.y+(n2-.5)*.3);k=mix(k,vec3(.20,.115,.055),dg*.8);

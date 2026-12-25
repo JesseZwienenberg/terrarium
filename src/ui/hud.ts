@@ -3,7 +3,7 @@ import { G, GEN_TICKS, MID } from '../contracts/index.ts';
 import { islandById } from '../sim/islands.ts';
 import { K } from '../render/plants.ts';
 import type { App } from './app.ts';
-import { add, backs, btn, clear, d, drag, h, open, sheet, svg, toast, $, type Sheet } from './dom.ts';
+import { add, btn, clear, d, drag, drop, entry, h, open, sheet, svg, toast, $, type Entry, type Sheet } from './dom.ts';
 import { I } from './icons.ts';
 import { draw } from './portrait.ts';
 import { causeOf, firstName, houseName, latin, marks, sketch } from '../game/words.ts';
@@ -17,7 +17,7 @@ export class Hud {
     this.app = app; const item = (k: string, icon: string, label: string, f: () => void) => { const b = h('button', { class: 'dock-b', type: 'button', onclick: () => { app.sound.tap(); f(); } }, svg(icon), h('span', null, label)); this.btns[k] = b; return b; };
     add(this.dock, [item('paper', I.paper, 'Courier', go.paper), item('today', I.hand, 'Today', go.today), item('lab', I.lab, 'Lab', go.lab), item('book', I.book, 'Book', go.book), item('islands', I.dome, 'Worlds', go.islands)]); this.plate.onclick = () => { app.sound.tap(); go.islands(); };
     const right = d('side', null, h('button', { class: 'round', type: 'button', 'aria-label': 'Settings', onclick: () => { app.sound.tap(); go.settings(); } }, svg(I.gear)), h('button', { class: 'round lens-b', type: 'button', 'aria-label': 'Instruments', onclick: () => { app.sound.tap(); lensSheet(app, this.lens); } }, svg(I.lens))); add(this.el, [this.plate, right, this.panel, this.dock]);
-    this.touch(); app.subs.add(() => this.draw()); backs.push(() => { if (app.aim) { this.endAim(); return true; } if (app.follow) { void app.setFollow(0); return true; } return false; });
+    this.touch(); app.subs.add(() => this.draw()); app.subs.add(() => { if (app.follow && !this.fe) this.fe = entry(() => { this.fe = null; void app.setFollow(0); }); else if (!app.follow && this.fe) { const e = this.fe; this.fe = null; drop(e); } });
   }
   badge(k: string, on: boolean) { this.btns[k]?.classList.toggle('dot', on); }
   private touch() {
@@ -25,13 +25,14 @@ export class Hud {
     c.addEventListener('wheel', e => { e.preventDefault(); v.tz = Math.min(1.25, Math.max(0.22, v.tz * Math.exp(e.deltaY * 0.001))); }, { passive: false });
   }
   private tap(x: number, y: number) {
-    const a = this.app, v = a.view; a.sound.wake(); if (a.busy === 'night' || a.busy === 'lapse' || a.busy === 'load') return; if (a.aim) { const g = v.ground(x, y); if (g) { const f = a.aim; this.endAim(); f(g[0], g[1]); } return; }
+    const a = this.app, v = a.view; a.sound.wake(); if (a.busy === 'night' || a.busy === 'lapse' || a.busy === 'load') return; if (a.brush) { const g = v.ground(x, y); if (g) a.brush(g[0], g[1]); return; } if (a.aim) { const g = v.ground(x, y); if (g) { const f = a.aim; this.endAim(); f(g[0], g[1]); } return; }
     const id = v.pick(x, y); if (id) { if (id === a.follow) return; void a.setFollow(id); return; } const cut = v.cut(x, y); if (cut && !a.follow) { a.sound.dig(); this.onCut?.(cut.angle, cut.depth); return; } if (a.follow) { void a.setFollow(0); return; } a.sound.glass();
   }
   onCut: ((angle: number, depth: number) => void) | null = null;
   /** ask for a place on the island */
-  aimAt(text: string, f: (x: number, y: number) => void) { this.app.aim = f; clear(this.panel); this.shown = -1; add(this.panel, [d('aim', null, h('p', null, text), btn('Cancel', () => this.endAim(), 'quiet'))]); this.panel.classList.add('in'); document.body.classList.add('aiming'); history.pushState({ aim: 1 }, ''); }
-  private endAim() { this.app.aim = null; this.panel.classList.remove('in'); document.body.classList.remove('aiming'); this.shown = 0; this.draw(); }
+  aimAt(text: string, f: (x: number, y: number) => void) { this.app.aim = f; clear(this.panel); this.shown = -1; add(this.panel, [d('aim', null, h('p', null, text), btn('Cancel', () => this.endAim(), 'quiet'))]); this.panel.classList.add('in'); document.body.classList.add('aiming'); this.ae = entry(() => { this.ae = null; this.endAim(); }); }
+  private fe: Entry | null = null; private ae: Entry | null = null;
+  private endAim() { this.app.aim = null; if (this.ae) { const e = this.ae; this.ae = null; drop(e); } this.panel.classList.remove('in'); document.body.classList.remove('aiming'); this.shown = 0; this.draw(); }
   draw() {
     const a = this.app; if (!a.S?.islands[a.S.here]) return; const pop = a.f?.n ?? 0; const t = `${islandById(a.key).name}|${a.I.day}|${a.gen()}|${pop}`; if (t !== this.last) { this.last = t; clear(this.plate); add(this.plate, [h('b', null, islandById(a.key).name), h('span', null, `Day ${Math.max(1, a.I.day)} · generation ${a.gen().toLocaleString('en-GB')}`), h('span', null, `${pop} animals`)]); }
     const p = a.I.papers[a.I.papers.length - 1]; this.badge('paper', !!p && !p.read); this.badge('today', a.I.day > 0 && (!a.I.hand.done || a.I.bets.some(b => b.day === a.I.day && b.p === undefined))); if (a.aim) return;

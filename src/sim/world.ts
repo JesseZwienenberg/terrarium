@@ -137,7 +137,7 @@ export class World {
         let r = trees[c] * 0.03; trees[c] -= r; outt += r; r = roots[c] * 0.03; roots[c] -= r; outt += r;
         B = g < this.sea && w > 0.55 ? 0 : 1;
       } else {
-        const shade = 1 - 0.7 * trees[c], cap = rules.capGrass * m.grass * warm * clamp(mt * 1.9 - 0.12) * (0.3 + 0.85 * fert) * shade * (1 - 0.5 * wear[c]) * (g > 2 ? 0.45 : 1);
+        const shade = Math.max(0.12, 1 - 0.7 * trees[c]), cap = rules.capGrass * m.grass * warm * clamp(mt * 1.9 - 0.12) * (0.3 + 0.85 * fert) * shade * (1 - 0.5 * wear[c]) * (g > 2 ? 0.45 : 1);
         let d = rules.grow * m.grass * lit * warm * (0.3 + 0.7 * mt) * (grass[c] + 0.08) * (1 - grass[c] / (cap + 0.015)); if (d < -0.12 * grass[c]) d = -0.12 * grass[c];
         grass[c] += d; if (d > 0) inn += d; else outt -= d;
         const tcap = rules.capTree * treeCap[c] * m.trees * warm * clamp(mt * 2.2 - 0.45) * (g < 0.12 ? 0.15 : g > 1.7 ? 0.15 : 1) * (0.5 + 0.6 * fert);
@@ -168,7 +168,7 @@ export class World {
       if (q.k === 'temp' || q.k === 'rain' || q.k === 'heavy' || q.k === 'sea' || q.k === 'swim' || q.k === 'daylen') m[q.k] += q.v * f; else m[q.k] *= 1 + (q.v - 1) * f;
     }
     this.mods.length = w; m.mut *= this.labMut;
-    const g = this.tick / GEN_TICKS, s = this.seed, a = (s & 1023) / 1023, b = ((s >>> 10) & 1023) / 1023, c = ((s >>> 20) & 1023) / 1023;
+    const g = this.tick / GEN_TICKS, s = hash32(this.seed, 0x5eed), a = (s & 1023) / 1023, b = ((s >>> 10) & 1023) / 1023, c = ((s >>> 20) & 1023) / 1023;
     const slow = 0.085 * sinTurn(g / 1370 + a) + 0.055 * sinTurn(g / 610 + b) + 0.03 * sinTurn(g / 233 + c); this.seasonNow = sinTurn(g / 24);
     this.tempNow = slow + this.island.season * m.season * this.seasonNow * 0.75 + m.temp - 0.12 * this.ashT;
     this.rainNow = clamp(this.island.rain + 0.1 * sinTurn(g / 171 + c) + 0.07 * sinTurn(g / 24 + 0.3) + m.rain + slow * 0.5, 0.02, 1);

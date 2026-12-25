@@ -6,9 +6,9 @@ import { MID } from '../contracts/index.ts';
 import { K } from '../render/plants.ts';
 interface Step { t: number; f?: ViewFrame; l?: LandFrame; sea?: number; faces?: [number, string][]; m?: { x: number; y: number; ev: Ev }; clip?: number; d: number; g: number }
 /** plays a night; resolves when the player has seen it (or skipped it) and the engine is done */
-export function lapse(app: App, job: NightJob, total = 46): Promise<void> {
+export function lapse(app: App, job: NightJob, total = 46, gens = 200): Promise<void> {
   return new Promise(ok => {
-    const steps: Step[] = []; let read = 0, gen = 0, at = 0, len = 0, i = -1, lastLand = -1, paused = false, skip = false, over = false, prev = performance.now(), hold = 0; const nf = job.nights, base = (total - 14) / (300 * nf), V = app.view, r = app.reduced;
+    const steps: Step[] = []; let read = 0, gen = 0, at = 0, len = 0, i = -1, lastLand = -1, paused = false, skip = false, over = false, prev = performance.now(), hold = 0; const nf = job.nights, base = Math.max(0.02, total - (gens > 100 ? 14 : 2)) / (gens * 1.5 * nf), V = app.view, r = app.reduced;
     const bar = h('input', { type: 'range', min: '0', max: '1000', value: '0', 'aria-label': 'Move through the night', class: 'scrub' }) as HTMLInputElement, fillEl = d('scrub-fill'), cap = d('lapse-cap', { 'aria-live': 'polite' }), count = d('lapse-gen'), pb = h('button', { class: 'round', type: 'button', 'aria-label': 'Pause', onclick: () => { paused = !paused; icon(); } }), icon = () => { clear(pb); pb.append(svg(paused ? '<path d="M7 4l13 8-13 8z" fill="currentColor" stroke="none"/>' : '<path d="M8 5v14M16 5v14"/>')); pb.setAttribute('aria-label', paused ? 'Play' : 'Pause'); };
     const sk = h('button', { class: 'btn quiet', type: 'button', onclick: () => { skip = true; if (!job.done) toast('The presses are still running. The paper comes out in a moment.'); } }, 'Skip'), el = d('lapse', null, cap, d('lapse-bar', null, pb, d('scrub-wrap', null, fillEl, bar), sk), count); icon(); $('hud').append(el); document.body.classList.add('lapsing'); requestAnimationFrame(() => el.classList.add('in'));
     let sliding = false; bar.addEventListener('input', () => { sliding = true; const T = +bar.value / 1000 * Math.max(len, total); at = Math.min(T, len - 0.01); seek(); }); bar.addEventListener('change', () => { sliding = false; });

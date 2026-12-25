@@ -41,7 +41,7 @@ export function absorb(S: Save, I: IslandState, R: NightResult, now: Date, o: { 
   const mornings = I.bets.filter(b => b.day === day - 1); for (const b of mornings) resolve(b, I, prevRec, last, facts, R.houses, R.evs);
   I.facts.push(...facts.filter(f => f.w >= 4).slice(0, 12).map(f => ({ ...f, genome: undefined }))); I.nightMs = undefined;
   const fresh = facts.filter(f => f.w >= 3.4).length; I.dry = fresh < 2 ? I.dry + 1 : 0; I.hatched = R.eggs;
-  const seen: Seen = { R, I, S, facts, last }, marks = newMarks(seen); for (const x of marks) S.marks[x.m.id] = { day, island: I.id, note: x.note };
+  const seen: Seen = { R, I, S, facts, last }, marks = newMarks(seen).slice(0, 2); for (const x of marks) S.marks[x.m.id] = { day, island: I.id, note: x.note };
   const orders = checkOrders(S, seen); offerOrders(S, day);
   const paper = edition({ S, I, facts, recs: R.recs, date: now, still: o.still, from: o.from, tick: R.to }); if (marks.length) paper.articles.push({ k: 'marks', head: marks.length === 1 ? 'A milestone' : 'Milestones', body: marks.slice(0, 4).map(x => `“${x.m.name}”: ${x.m.how.charAt(0).toLowerCase() + x.m.how.slice(1).replace(/\.$/, '')} (${x.note}).`).join(' ').replace(/(^|\. )”?([a-z])/g, (q: string) => q) }); I.papers.push(paper);
   if (I.papers.length > 400) I.papers.splice(0, I.papers.length - 400);

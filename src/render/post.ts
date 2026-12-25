@@ -34,7 +34,7 @@ vec3 c=aces(s/w*ex*tint);c=srgb(c);float l=dot(c,vec3(.3,.6,.1));c=mix(vec3(l),c
     if (T.dof !== this.dof) { this.dof = T.dof; this.outM.dispose(); this.outM = this.out(T.dof); }
     for (const r of [this.main, this.rC]) r.setSize(w, h); for (const r of [this.rA, this.rB]) r.setSize(w >> 1, h >> 1); for (const r of [this.b1, this.b2]) r.setSize(w >> 2, h >> 2); this.P.rs.value.set(w, h); this.P.useAo.value = T.ao ? 1 : 0;
   }
-  look(n: number, fk: number) { const P = this.P; void fk; this.ap = blend3(1.7, 1.3, 0.5, n); P.bk.value = blend3(0.16, 0.3, 0.75, n); this.th = blend3(1.6, 1.4, 0.55, n); P.ex.value = blend3(0.92, 1.05, 1.12, n); key('tint', n, P.tint.value); P.vig.value = blend3(0.6, 0.6, 0.5, n); P.sat.value = blend3(1.04, 1.06, 1.18, n); }
+  look(n: number, fk: number) { const P = this.P; void fk; this.ap = blend3(1.7, 1.3, 0.5, n); P.bk.value = blend3(0.16, 0.3, 0.75, n); this.th = blend3(1.6, 1.4, 0.55, n); P.ex.value = blend3(0.92, 1.05, 1.12, n); key('tint', n, P.tint.value); P.vig.value = blend3(0.6, 0.6, 0.5, n); P.sat.value = blend3(1.04, 1, 1.18, n); }
   lens(cam: THREE.PerspectiveCamera, d: number, fk: number, _lift: number) { const P = this.P, E = cam.projectionMatrix.elements; P.nf.value.set(cam.near, cam.far); P.tf.value.set(1 / E[0], 1 / E[5]); P.sh.value = E[9]; P.foc.value = d * mix(0.985, 1, fk); P.ap.value = this.ap * mix(1, 0.5, fk); }
   private pass(m: THREE.ShaderMaterial, rt: THREE.WebGLRenderTarget | null) { this.fs.material = m as any; this.R.setRenderTarget(rt); this.R.render(this.fS, this.fC); }
   render(S: THREE.Scene, cam: THREE.Camera, T: Tier) {

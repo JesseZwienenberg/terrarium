@@ -12,19 +12,23 @@ export const btn = (label: Kid, onclick: (e: Event) => void, cls = '', p: Props 
 export const $ = (id: string) => document.getElementById(id)!;
 
 export interface Sheet { el: HTMLElement; body: HTMLElement; close: () => void; onclose?: () => void; title: HTMLElement }
-const stack: Sheet[] = []; export const open = () => stack.length; export const top = () => stack[stack.length - 1]; let popping = 0; export const onSheets: ((n: number) => void)[] = []; const tell = () => onSheets.forEach(f => f(stack.length));
+const stack: Sheet[] = []; export const open = () => stack.length; export const top = () => stack[stack.length - 1]; export const onSheets: ((n: number) => void)[] = []; const tell = () => onSheets.forEach(f => f(stack.length));
+/** Everything the back button can close is one entry in the browser history. Going back is asynchronous, so a new entry waits until the old ones are really gone. */
+export interface Entry { close: () => void; dead?: boolean }
+const entries: Entry[] = []; let popping = 0, owed = 0;
+export function entry(close: () => void): Entry { const e: Entry = { close }; entries.push(e); if (popping) owed++; else history.pushState({ n: entries.length }, ''); return e; }
+export function drop(e: Entry) { if (e.dead) return; e.dead = true; collapse(); }
+function collapse() { let n = 0; while (entries.length && entries[entries.length - 1].dead) { entries.pop(); if (owed > 0) owed--; else n++; } if (n) { popping++; history.go(-n); } }
+addEventListener('popstate', () => { if (popping > 0) { if (--popping === 0) for (; owed > 0; owed--) history.pushState({ n: entries.length }, ''); return; } const e = entries.pop(); if (!e) return; const was = e.dead; e.dead = true; if (was) { history.back(); return; } e.close(); collapse(); });
 /** A page that slides over the dome. The phone's back button closes the topmost one. */
 export function sheet(cls: string, title: string, fill: (s: Sheet) => Kid, o: { onclose?: () => void; bare?: boolean } = {}): Sheet {
   const body = d('sheet-body'), tt = h('h1', { class: 'sheet-title', id: 'st' + Math.round(performance.now()) }, title), el = h('section', { class: 'sheet ' + cls, role: 'dialog', 'aria-modal': 'true', 'aria-label': title, tabindex: '-1' }, o.bare ? null : d('sheet-head', null, h('button', { class: 'round close', type: 'button', 'aria-label': 'Close', onclick: () => s.close() }, svg('<path d="M5 9l7 7 7-7"/>')), tt), body), before = document.activeElement as HTMLElement | null;
-  const s: Sheet = { el, body, title: tt, onclose: o.onclose, close: () => { if (!stack.includes(s)) return; let n = 1; while (stack[stack.length - 1] !== s) { shut(); n++; } shut(); goBack(n); } }; stack.push(s); $('sheets').append(el); history.pushState({ sheet: stack.length }, ''); add(body, [fill(s)]); requestAnimationFrame(() => { el.classList.add('in'); }); el.focus({ preventScroll: true }); (el as any)._before = before; tell(); return s;
+  const e = entry(() => shut(s)), s: Sheet = { el, body, title: tt, onclose: o.onclose, close: () => { if (stack.includes(s)) { shut(s); drop(e); } } }; stack.push(s); (el as any)._before = before; $('sheets').append(el); add(body, [fill(s)]); requestAnimationFrame(() => { el.classList.add('in'); }); el.focus({ preventScroll: true }); tell(); return s;
 }
-const goBack = (n: number) => { popping++; history.go(-n); };
-function shut() { const s = stack.pop(); if (!s) return; s.onclose?.(); s.el.classList.remove('in'); s.el.inert = true; setTimeout(() => s.el.remove(), 320); ((s.el as any)._before as HTMLElement | null)?.focus?.({ preventScroll: true }); tell(); }
+function shut(s: Sheet) { const i = stack.indexOf(s); if (i < 0) return; for (const above of stack.slice(i + 1).reverse()) above.close(); stack.splice(i, 1); s.onclose?.(); s.el.classList.remove('in'); s.el.inert = true; setTimeout(() => s.el.remove(), 320); ((s.el as any)._before as HTMLElement | null)?.focus?.({ preventScroll: true }); tell(); }
 export const refill = (s: Sheet, kids: Kid) => { const y = s.body.scrollTop; clear(s.body); add(s.body, [kids]); s.body.scrollTop = y; };
-export const closeAll = () => { const n = stack.length; if (!n) return; while (stack.length) shut(); goBack(n); };
-export const backs: (() => boolean)[] = [];
-addEventListener('popstate', () => { if (popping > 0) { popping--; return; } if (stack.length) { shut(); return; } for (const f of backs) if (f()) return; });
-window.addEventListener('keydown', (e: KeyboardEvent) => { if (e.key === 'Escape') { if (stack.length) stack[stack.length - 1].close(); else for (const f of backs) if (f()) break; } });
+export const closeAll = () => { while (stack.length) stack[stack.length - 1].close(); };
+window.addEventListener('keydown', (e: KeyboardEvent) => { if (e.key === 'Escape') { if (entries.length) history.back(); } });
 let tt = 0; export function toast(text: Kid, ms = 3600) { const t = $('toast'); clear(t); add(t, [text]); t.classList.add('in'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('in'), ms) as unknown as number; }
 export const ask = (title: string, text: Kid, yes: string, no = 'Not now', cls = ''): Promise<boolean> => new Promise(ok => { let done = false; const fin = (v: boolean) => { if (done) return; done = true; ok(v); }; const s = sheet('small ' + cls, title, s => [h('div', { class: 'prose' }, text), d('row end', null, btn(no, () => { s.close(); }, 'quiet'), btn(yes, () => { fin(true); s.close(); }, 'main'))], { onclose: () => fin(false) }); void s; });
 /** drag and tap on a canvas, with inertia-free and thumb-friendly thresholds */
