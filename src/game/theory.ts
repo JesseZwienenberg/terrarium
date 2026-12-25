@@ -166,20 +166,20 @@ export function theories(f: Fact, I: IslandState, rec: GenRec | undefined, from:
   });
   const food: [string, string] | null =
     d === 'browser'
-      ? ['leaf', 'leaves']
+      ? ['leaf', 'foliage']
       : d === 'grazer'
         ? ['blight', 'grass']
         : d === 'reed-eater'
           ? ['drought', 'reeds and wet ground']
           : d === 'root-digger'
-            ? ['rains', 'dry ground, and the roots in it']
+            ? ['rains', 'dry ground with roots in it']
             : null;
   if (food)
     S.push({
       who: '',
       ops: [{ k: 'card', id: food[0] }],
       dir: f.k === 'boom' || f.k === 'overtake' ? -1 : effect,
-      claim: `With less of ${food[1]}, the ${more} would end ${f.k === 'boom' || f.k === 'overtake' ? 'lower' : hi}.`,
+      claim: `With less ${food[1]}, the ${more} would end ${f.k === 'boom' || f.k === 'overtake' ? 'lower' : hi}.`,
       say: [
         `(Follow the food|Ask what they eat). It is all about ${food[1]}. Had there been less of it, ${what}.`,
         `They are what they eat, and they eat ${food[1]}. Take some of that away and ${what}.`,

@@ -34,7 +34,11 @@ export function islandsSheet(a: App) {
         return h(
           'article',
           { class: 'isle' + (here ? ' here' : '') + (open ? '' : ' locked') + (I && !I.awake ? ' rest' : '') },
-          d('isle-dome', { style: { '--c': climate, '--w': q.rain } }, top ? draw(top.genome, 150, 120, 'photo') : svg(ICON.lock)),
+          d(
+            'isle-dome',
+            { style: { '--c': climate, '--w': q.rain } },
+            top ? draw(top.genome, 150, 120, 'photo') : open ? null : svg(ICON.lock),
+          ),
           d(
             'isle-txt',
             null,

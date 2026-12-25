@@ -17,7 +17,10 @@ export function phone(page: Page) {
     shot: async (name: string) => {
       if (shots) {
         await page.waitForTimeout(700);
-        await page.screenshot({ path: `${shots}/${String(n++).padStart(2, '0')}-${name}.jpg`, type: 'jpeg', quality: 82 });
+        // pictures are a souvenir: a machine without a graphics card may be too busy to take one
+        await page
+          .screenshot({ path: `${shots}/${String(n++).padStart(2, '0')}-${name}.jpg`, type: 'jpeg', quality: 82, timeout: 15_000 })
+          .catch(() => console.log('no picture of', name));
       }
     },
     sheet: () => page.locator('.sheet.in').last(),
