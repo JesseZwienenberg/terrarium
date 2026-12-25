@@ -12,6 +12,7 @@ One line each, for what the brief left open.
 - Diseases carry a scent and spread among animals that smell alike, which punishes being common and keeps one species from taking over.
 - Dormant eggs hatch only when an island is nearly empty. A gate world where that happened does not count as a success.
 - The Strands grows everything at 56% of the usual pace. At full pace it was packed to the limit and its nights took twice as long.
+- When one species has had an island to itself for 150 generations, three parties of strangers drift ashore. Sixty simulated days showed that such an island could otherwise stay empty-handed for ten days. A gate world that needed this does not count as a success.
 - Slow climate swings and ice ages have their own phase in every world.
 
 ## Time and light

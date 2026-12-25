@@ -124,7 +124,7 @@ const rich = share(worlds, w => w.alive >= 3 && w.eggs === 0),
   news = median(nights),
   churn = share(worlds, w => w.born > 0 && w.died > 0);
 checks.push({
-  name: `Three or more species after ${gens.toLocaleString('en-GB')} generations, dormant eggs untouched`,
+  name: `Three or more species after ${gens.toLocaleString('en-GB')} generations, without dormant eggs or strangers drifting ashore`,
   need: 'at least 80% of worlds',
   got: pct(rich),
   ok: rich >= 0.8,

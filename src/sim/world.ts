@@ -38,6 +38,7 @@ import { CARD_BY_ID } from './cards.ts';
 import { ISLANDS, islandById } from './islands.ts';
 import { bell, clamp, fbm, fromB64, sinTurn, smooth, toB64, vnoise } from './math.ts';
 import { gauss, hash32, next, seedStream, type Stream } from './rng.ts';
+import { STOCK } from './stock.ts';
 import { makeLand } from './terrain.ts';
 
 const BS = 4,
@@ -812,6 +813,16 @@ export class World {
       this.ledgerIn += E + S;
     }
     return s.id;
+  }
+  /** One species has had the island to itself for 150 generations. Sooner or later something drifts ashore. */
+  lonely(g: number): boolean {
+    if (g < 150 || !this.n) return false;
+    let living = 0;
+    for (const s of this.species) {
+      if (s.died < 0 && s.n >= 5) living++;
+      else if (s.peak >= 20 && s.died >= 0 && s.died > this.tick - 150 * GEN_TICKS) return false;
+    }
+    return living === 1;
   }
   die(i: number, cause: number, by = -1) {
     const c = this.cell(this.x[i], this.y[i]),
@@ -1678,6 +1689,14 @@ export class World {
       this.eggsHatched++;
       for (let k = 0; k < 3; k++) this.found(fromB64(this.bank[Math.floor(next(r) * this.bank.length)]), 14, undefined, undefined, 'eggs');
       this.ev('eggs', { v: this.n });
+    }
+    if (g % 50 === 0 && this.rules.seedBank && this.lonely(g)) {
+      this.eggsHatched++;
+      for (let k = 0; k < 3; k++) {
+        const b = fromB64(STOCK.graze[Math.floor(next(r) * STOCK.graze.length)]);
+        b[G.hue] = Math.floor(next(r) * 256);
+        this.ev('arrival', { sp: this.found(b, 40), v: 40, s: 'drift' });
+      }
     }
     if (g % 20 === 0) {
       for (const [k, h] of this.houses)
