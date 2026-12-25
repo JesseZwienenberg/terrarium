@@ -71,10 +71,14 @@ test('the first evening and three further days', async ({ page }) => {
     await page.waitForTimeout(500);
     const bets = page.locator('.sheet.in .prob');
     for (let i = 0; i < (await bets.count()); i++) {
-      await bets.nth(i).scrollIntoViewIfNeeded();
-      const b = (await bets.nth(i).boundingBox())!;
-      await page.touchscreen.tap(b.x + b.width * (0.2 + 0.22 * i), b.y + b.height / 2);
-      await page.waitForTimeout(500);
+      // a slow machine without a graphics card can swallow a tap; a person would tap again
+      await expect(async () => {
+        await bets.nth(i).scrollIntoViewIfNeeded();
+        const b = (await bets.nth(i).boundingBox())!;
+        await page.touchscreen.tap(b.x + b.width * (0.2 + 0.22 * i), b.y + b.height / 2);
+        await page.waitForTimeout(700);
+        await expect(bets.nth(i)).not.toHaveClass(/unset/, { timeout: 500 });
+      }).toPass({ timeout: 20_000 });
     }
     await p.shot('bets');
     expect(

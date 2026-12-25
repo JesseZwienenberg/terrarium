@@ -683,15 +683,16 @@ export function growBody(g: Uint8Array | number[], detail: 'far' | 'low' | 'mid'
       W = pl.bodyR * (0.4 + 2.5 * gd);
     for (const s of [-1, 1])
       sheet(
-        hiD ? 12 : 6,
+        hiD ? 24 : 8,
         hiD ? 7 : 3,
         (a, b) => {
           const x = mix(a0.p[0] - a0.r * 0.2, a1.p[0] + a1.r * 0.3, a),
             y = mix(a0.p[1], a1.p[1], a) + pl.bodyR * 0.12,
             w =
               pl.bodyR * 0.7 +
-              b * W * (0.18 + 0.82 * Math.sin((a * 0.9 + 0.05) * Math.PI) ** 0.55) * (1 - 0.1 * b * Math.abs(Math.sin(a * Math.PI * 3)));
-          return [x - b * b * 0.16 * (1 - a * 2), y - b * b * W * 0.42 + 0.02, s * w];
+              // widest behind the forelimb, drawn in between three ribs, and coming to nothing at both ends
+              b * W * Math.sin((0.02 + 0.98 * a) ** 1.35 * Math.PI) ** 0.8 * (1 - 0.3 * b * b * Math.abs(Math.sin(a * Math.PI * 3.5)));
+          return [x - b * b * W * 0.22, y - b * b * W * 0.42 + 0.02, s * w];
         },
         PART.fin,
         p => [mix(0.3, 0.6, cl((p[0] - a0.p[0]) / (a1.p[0] - a0.p[0]))), 0.85 - 0.6 * cl(Math.abs(p[2]) / (W + pl.bodyR))],
