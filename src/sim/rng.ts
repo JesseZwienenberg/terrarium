@@ -8,7 +8,10 @@ export function hash32(a: number, b: number): number {
   return (h ^ (h >>> 16)) >>> 0;
 }
 export function seedStream(seed: number, tag: number, out: Stream = new Uint32Array(4)): Stream {
-  out[0] = hash32(seed, tag); out[1] = hash32(out[0], tag + 101); out[2] = hash32(out[1], seed ^ 0x5bd1e995); out[3] = 1;
+  out[0] = hash32(seed, tag);
+  out[1] = hash32(out[0], tag + 101);
+  out[2] = hash32(out[1], seed ^ 0x5bd1e995);
+  out[3] = 1;
   for (let i = 0; i < 12; i++) next(out);
   return out;
 }
@@ -22,5 +25,7 @@ export function next(s: Stream): number {
   return (t >>> 0) / 4294967296;
 }
 /** Roughly normal, mean 0 and standard deviation 1, from additions only. */
-export function gauss(s: Stream): number { return (next(s) + next(s) + next(s) + next(s) + next(s) + next(s) - 3) * 1.4142135623730951; }
+export function gauss(s: Stream): number {
+  return (next(s) + next(s) + next(s) + next(s) + next(s) + next(s) - 3) * 1.4142135623730951;
+}
 export const STREAMS = ['behave', 'life', 'mutate', 'disease', 'event', 'place'] as const;
