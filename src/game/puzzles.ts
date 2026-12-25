@@ -47,7 +47,7 @@ export function pickWho(w: Who, rec: GenRec, not: number[] = []): number {
   if (w === 'small') return q.slice().sort((a, b) => a.mean[G.size] - b.mean[G.size])[0].id;
   const g = w === 'neck' ? G.neck : w === 'web' ? G.web : w === 'big' ? G.size : -1;
   if (g >= 0) return q.slice().sort((a, b) => b.mean[g] - a.mean[g])[0].id;
-  return (q.find(s => diet(s.mean, s.meat) === w) ?? q[0]).id;
+  return (q.find(s => diet(s.mean, s.meat) === w || (w === 'hunter' && s.mean[G.diet] > 110)) ?? q[0]).id;
 }
 export const goalMeasure = (g: Goal, who: number[]): Measure => ({
   what: g.what,

@@ -34,3 +34,5 @@ One line each, for what the brief left open.
 - Evenings are kept daily for two weeks, then weekly for a quarter, then monthly.
 - The sound is made by the phone itself; there are no audio files.
 - The place for the weather is rounded and kept on the phone, outside the save file that can be exported.
+- Palefold stays a hard place: an ice age there can empty the island and wake the eggs, about once a fortnight of play in a test of sixty days.
+- Twenty-five challenges on four grown islands. Each was solved by a search under the rules of the game before it went in.

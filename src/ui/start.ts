@@ -61,14 +61,16 @@ export class Bones {
     $('boot').classList.add('off');
     setTimeout(() => $('boot').remove(), 1200);
     if (!had || !Object.keys(a.S.islands).length) await this.found('firstholm');
-    else if (a.S.intro === 1) {
-      await a.enter(a.S.here);
-      await this.firstNight();
-    } else {
+    else {
       try {
         await a.enter(a.S.here);
       } catch (e) {
         await this.rescue(e as Error);
+      }
+      // closed before the first night: it is still to come
+      if (a.I.day === 0) {
+        a.S.intro = Math.max(1, a.S.intro);
+        await this.firstNight();
       }
     }
   }
