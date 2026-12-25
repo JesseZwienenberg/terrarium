@@ -127,4 +127,6 @@ export interface IslandDef {
   rivers: [number, number][][];
   ridges: [number, number, number, number, number][];   // x1 y1 x2 y2 height
   base: number; rough: number; forest: number; founders: string[];
+  /** how fast everything grows here; 1 when left out */
+  lush?: number;
 }

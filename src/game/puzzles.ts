@@ -5,7 +5,7 @@ import { diet, type Diet } from './words.ts';
 
 export type Who = Diet | 'top' | 'least' | 'neck' | 'web' | 'big';
 export interface Goal { what: What; gene?: number; biome?: number; cause?: number; who?: 0 | 1; cmp: '>' | '<'; v: number; label: string }
-export interface Puzzle { id: string; level: 1 | 2 | 3 | 4 | 5; name: string; text: string; start: string; who?: Who[]; goals: Goal[]; gens: number; moves: number; tools: Tool[]; cards?: string[] }
+export interface Puzzle { id: string; level: 1 | 2 | 3 | 4 | 5; name: string; text: string; start: string; who?: Who[]; goals: Goal[]; gens: number; moves: number; tools: Tool[]; cards?: string[]; /** a known solution, so that tools/puzzles.ts can check it first */ answer?: Op[] }
 export type Tool = 'cards' | 'climate' | 'remove' | 'mutation' | 'add';
 export const STARTS: Record<string, { island: string; seed: number; gens: number; text: string }> = {
   meadow: { island: 'firstholm', seed: 4101, gens: 260, text: 'A mild island with a bit of everything' }, ember: { island: 'emberreach', seed: 4102, gens: 260, text: 'A hot, dry island under a volcano' }, pale: { island: 'palefold', seed: 4103, gens: 260, text: 'A cold upland' }, wet: { island: 'strands', seed: 4104, gens: 260, text: 'A low, wet island' },

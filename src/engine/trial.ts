@@ -3,7 +3,7 @@ import { G, GEN_TICKS, type GenRec, type Input, type LabOp } from '../contracts/
 import type { World } from '../sim/world.ts';
 
 export type Op = { k: 'card'; id: string; x?: number; y?: number } | { k: 'lab'; op: LabOp } | { k: 'genome'; g: string; n: number; label?: string };
-export type What = 'pop' | 'species' | 'share' | 'gene' | 'plants' | 'trees' | 'hunters' | 'illness' | 'biome' | 'alive' | 'night' | 'clump' | 'deathsBy' | 'burrows' | 'calls' | 'camo';
+export type What = 'pop' | 'species' | 'share' | 'gene' | 'plants' | 'trees' | 'hunters' | 'illness' | 'biome' | 'alive' | 'night' | 'clump' | 'deathsBy' | 'burrows' | 'calls' | 'camo' | 'lines' | 'water';
 /** sp 0 means every animal on the island. A species counts together with everything descended from it during the trial. */
 export interface Measure { what: What; sp?: number; gene?: number; biome?: number; cause?: number }
 
@@ -13,7 +13,7 @@ export function measure(rec: GenRec, m: Measure, kin: Set<number> | null): numbe
   switch (m.what) {
     case 'pop': return n; case 'species': return rec.sp.filter(s => s.n >= 5).length; case 'share': return rec.pop ? n / rec.pop * 100 : 0; case 'gene': return avg(s => s.mean[m.gene ?? 0]) / 2.55;
     case 'plants': return rec.grass; case 'trees': return rec.trees; case 'hunters': return rec.sp.reduce((a, s) => a + (s.mean[G.diet] > 110 ? s.n : 0), 0); case 'illness': return rec.sick; case 'biome': return avg(s => s.biome[m.biome ?? 0]) * 100;
-    case 'alive': return n >= 2 ? 1 : 0; case 'night': return avg(s => s.night) * 100; case 'clump': return avg(s => s.clump); case 'camo': return avg(s => s.camo) * 100; case 'calls': return avg(s => s.calls) * 100; case 'burrows': return rec.burrows;
+    case 'alive': return n >= 2 ? 1 : 0; case 'night': return avg(s => s.night) * 100; case 'clump': return avg(s => s.clump); case 'camo': return avg(s => s.camo) * 100; case 'calls': return avg(s => s.calls) * 100; case 'burrows': return rec.burrows; case 'water': return rec.water; case 'lines': return S.filter(s => s.n >= 5).length;
     case 'deathsBy': { let d = 0, a = 0; for (const s of S) { d += s.deaths[m.cause ?? 0]; for (const v of s.deaths) a += v; } return a ? d / a * 100 : 0; }
   }
 }

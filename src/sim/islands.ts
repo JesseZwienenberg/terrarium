@@ -12,7 +12,7 @@ export const ISLANDS: IslandDef[] = [
     rivers: [[[37, 20], [33, 28], [36, 36], [43, 42], [47, 47]]], ridges: [[24, 40, 34, 58, 0.8]], base: 0.6, rough: 1.6, forest: 0.55, founders: ['a', 'b', 'c'] },
   { id: 'strands', name: 'The Strands', blurb: 'Low islets, brackish channels and a great deal of mud.', temp: 0.6, rain: 0.75, season: 0.07,
     peaks: [[17, 20, 6, 1.0], [46, 26, 6, 0.9], [27, 48, 6, 0.9]], bays: [[32, 5, 9, 9, 1.3], [58, 46, 10, 9, 1.4], [8, 38, 9, 7, 1.2], [36, 33, 6, 5, 0.9]],
-    rivers: [[[19, 24], [26, 29], [33, 32]], [[36, 34], [44, 40], [52, 45]]], ridges: [], base: 0.24, rough: 0.8, forest: 0.5, founders: ['a', 'b', 'c'] },
+    rivers: [[[19, 24], [26, 29], [33, 32]], [[36, 34], [44, 40], [52, 45]]], ridges: [], base: 0.24, rough: 0.8, forest: 0.5, founders: ['a', 'b', 'c'], lush: 0.56 },
   { id: 'twinmere', name: 'Twinmere', blurb: 'One wall of rock, two halves that seldom meet.', temp: 0.46, rain: 0.5, season: 0.12,
     peaks: [[32, 20, 6, 2.2], [32, 44, 6, 2.0]], bays: [[9, 34, 8, 8, 1.4], [56, 30, 8, 9, 1.4]],
     rivers: [[[28, 22], [22, 27], [14, 32]], [[37, 42], [45, 37], [52, 32]]], ridges: [[32, 4, 32, 60, 1.6]], base: 0.45, rough: 1.3, forest: 0.5, founders: ['a', 'b', 'c'] },

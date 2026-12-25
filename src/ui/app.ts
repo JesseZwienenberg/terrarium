@@ -15,6 +15,8 @@ import { weatherNow } from './weather.ts';
 
 export const TICK_MS = 3000;
 export type Listener = () => void;
+/** About when the sun rises and sets on this day of the year at middle latitudes. The clock itself tells which half of the world we are in, so nobody has to be asked where they live. */
+export function sun(d: Date) { const y = d.getFullYear(), day = (d.getTime() - new Date(y, 0, 1).getTime()) / 864e5, south = new Date(y, 0, 1).getTimezoneOffset() < new Date(y, 6, 1).getTimezoneOffset(), summer = Math.cos((day - 172) / 365.25 * 2 * Math.PI) * (south ? -1 : 1); return { rise: 7 - 1.4 * summer, set: 19 + 2.5 * summer }; }
 export class App {
   S!: Save; view!: View; eng = new Engine(); side: Engine | null = null; sound = new Sound(); at: About | null = null; info: CreatureInfo | null = null; follow = 0; rec?: GenRec; f?: ViewFrame; land?: LandFrame;
   busy: '' | 'night' | 'load' | 'lapse' = 'load'; n = 0; ticks = 0; subs = new Set<Listener>(); listeners = { night: null as null | ((p: Promise<Morning[]>, a: NightJob) => void), extinct: null as null | ((e: Ev, s: SpArch) => void), morning: null as null | ((m: Morning[]) => void) }; dirty = false; private lastTick = 0; private ticking = false; private lastSave = 0; private lastLight = -2; private raf = 0; private prev = 0; paused = false; aim: null | ((x: number, y: number) => void) = null; unpack: (id: string) => void = () => {}; brush: null | ((x: number, y: number) => void) = null; showSenses = true; lastFaces = new Map<number, string>(); lite = false; stopped = false; private saving: Promise<void> | null = null; onLand: Listener[] = [];
@@ -31,7 +33,7 @@ export class App {
     return !!raw;
   }
   get reduced() { return this.S.settings.reduced || matchMedia('(prefers-reduced-motion: reduce)').matches; }
-  nightNow(d = this.now()) { const s = this.S.settings.light; if (s === 'day') return 0; if (s === 'night') return 1; const h = d.getHours() + d.getMinutes() / 60, sm = (a: number, b: number) => { const x = Math.min(1, Math.max(0, (h - a) / (b - a))); return x * x * (3 - 2 * x); }; return h < 12 ? 1 - sm(6, 8.2) : sm(18, 21.2); }
+  nightNow(d = this.now()) { const s = this.S.settings.light; if (s === 'day') return 0; if (s === 'night') return 1; const h = d.getHours() + d.getMinutes() / 60, sm = (a: number, b: number) => { const x = Math.min(1, Math.max(0, (h - a) / (b - a))); return x * x * (3 - 2 * x); }; const { rise, set } = sun(d); return h < 12 ? 1 - sm(rise - 1, rise + 1.2) : sm(set - 1.7, set + 1.4); }
   /* ---------- worlds ---------- */
   /** bring an island under the glass */
   async enter(id: string) { this.busy = 'load'; this.setFollow(0); if (this.S.here !== id && this.S.islands[this.S.here]) await this.save(); this.S.here = id; const b = await db.get<Uint8Array>('world:' + id); if (!b) throw new Error('This world could not be found.'); this.at = await this.eng.load(id, b); this.lastLight = -2; await this.look(true); this.busy = ''; this.sound.island(id, this.S.islands[id].seed); this.emit(); this.due(); }
@@ -73,7 +75,7 @@ export class App {
     for (let i = 0; i < nights; i++) {
       if (i > 0) await db.put({ ['eve:' + k + ':' + (I.day + 1)]: await this.eng.save(k) }); let R: NightResult | null = null; job.index = i; const day = I.day;
       const r = await this.eng.night(k, { frames: !this.lite || i === nights - 1, resume }, m => { if (m.k === 'done') R = m.r; else job.push(m); }, p => { void db.put({ ['part:' + k]: { ...p, day } }); }); resume = undefined; if (!r || !R) throw new Error('stopped');
-      const key = dayKey(this.now()), m = absorb(this.S, I, R, this.now(), { from: `eve:${k}:${I.day + 1}`, still: i === nights - 1 && away > 3 ? away : undefined }); I.last = i === nights - 1 ? key : I.last; if (firstEver) I.last = key; this.msGen = r.ms / 200; I.nightMs = Math.round(r.ms); out.push(m); this.at = r.about; this.rec = r.about.rec;
+      const key = dayKey(this.now()), m = absorb(this.S, I, R, this.now(), { from: `eve:${k}:${I.day + 1}`, still: i === nights - 1 && away > 3 ? away : undefined }); I.last = dayKey(new Date(this.now().getTime() - (nights - 1 - i) * 864e5)); if (firstEver) I.last = key; this.msGen = r.ms / 200; I.nightMs = Math.round(r.ms); out.push(m); this.at = r.about; this.rec = r.about.rec;
       const old = (await db.keys(`eve:${k}:`)).map(x => +x.split(':')[2]), drop = Object.fromEntries(db.thin(old, I.day).map(d => [`eve:${k}:${d}`, undefined])); await db.put({ ['world:' + k]: r.bytes, book: this.S, ['part:' + k]: undefined, ...drop });
     } this.lastLight = -2; job.end(); return out;
   }

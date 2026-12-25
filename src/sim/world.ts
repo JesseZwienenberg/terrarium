@@ -67,6 +67,7 @@ export class World {
     if (o.events === false) this.events = false;
     const L = makeLand(this.island, this.seed); this.h0 = L.h; this.inside = L.inside; this.fertile = L.fertile; this.springs = L.springs;
     this.initLand();
+    { const k = this.island.lush ?? 1; if (k !== 1) for (const q of ['grow', 'treeGrow', 'algGrow', 'rootGrow'] as const) this.rules[q] *= k; }
     if (o.gentle) { this.rules.grow *= 1.6; this.rules.treeGrow *= 1.6; this.rules.rootGrow *= 1.6; this.rules.algGrow *= 1.6; this.rules.disease = 0; this.rules.cost = 0.55; this.events = false; }
     this.free = new Int32Array(MAXN); for (let i = 0; i < MAXN; i++) this.free[i] = MAXN - 1 - i; this.nfree = MAXN;
     for (const f of o.founders ?? []) this.found(f.g, f.n, undefined, undefined, 'founder');

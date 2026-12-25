@@ -27,7 +27,7 @@ export function* night(w: World, gens = NIGHT_GENS, o: { frames?: boolean; resum
   while (w.tick < to) {
     w.step();
     if (w.tick % GEN_TICKS === 0) {
-      const g = w.tick / GEN_TICKS; if (g % 8 === 0) bury(w, bones); yield { k: 'gen', g: (w.tick - from) / GEN_TICKS, of: gens, rec: w.recs[w.recs.length - 1] };
+      const g = w.tick / GEN_TICKS; if (g % 8 === 0) bury(w, bones); yield { k: 'gen', g: Math.floor((w.tick - from) / GEN_TICKS), of: gens, rec: w.recs[w.recs.length - 1] };
     }
     if (!show) { if (w.tick % 300 === 0) yield null; continue; }
     if (w.evs.length > ev0) for (; ev0 < w.evs.length; ev0++) { const e = w.evs[ev0], v = MOMENTS[e.k] ?? 0; if (!v || clipLeft > 0 || clip >= 7) continue; const gap = w.tick - lastClip; if (gap < (v > 6 ? 2400 : 7500) || (e.k === 'extinct' && (e.w ?? 0) < 12)) continue; clip++; clipLeft = 26; lastClip = w.tick; const s = e.sp ? w.recs[w.recs.length - 1]?.sp.find(q => q.id === e.sp) : undefined; yield { k: 'moment', clip, t: w.tick, x: e.x ?? s?.x ?? 32, y: e.y ?? s?.y ?? 32, ev: { ...e } }; }
