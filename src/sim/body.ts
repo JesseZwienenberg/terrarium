@@ -40,7 +40,7 @@ export function develop(g: Uint8Array, o: number, P: Float32Array | Float64Array
   const sg = P[p + PH.eGrass], sb = P[p + PH.eBrowse], sa = P[p + PH.eAlgae], sr = P[p + PH.eRoot] * (1 - 0.5 * smooth(0.85, 1.45, size)), sum = sg + sb + sa + sr + 1e-6;
   const mix = (v: number) => v * (1 - 0.72 * smooth(0.12, 0.42, sum - v));
   P[p + PH.eGrass] = mix(sg); P[p + PH.eBrowse] = mix(sb); P[p + PH.eAlgae] = mix(sa); P[p + PH.eRoot] = mix(sr);
-  P[p + PH.eMeat] = 0.06 + 0.94 * diet * (0.6 + 0.4 * diet);
+  P[p + PH.eMeat] = (0.06 + 0.94 * diet * (0.6 + 0.4 * diet)) * (0.38 + 0.62 * smooth(0.7, 1.15, size));
   P[p + PH.bite] = (0.12 + jaws) * (0.12 + 0.88 * diet) * Math.sqrt(size) * size;
   P[p + PH.defence] = size * size * (1 + 2.2 * arm); P[p + PH.spine] = spines * (0.4 + 0.6 * size);
   P[p + PH.climb] = legs >= 6 ? 0.9 : legs === 4 ? 0.55 : legs === 2 ? 0.45 : 0.2;

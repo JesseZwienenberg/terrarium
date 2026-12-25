@@ -28,7 +28,7 @@ export interface WorldOpts { island?: string | IslandDef; seed: number; founders
 /** Balance knobs. A saved world keeps the values it was born with, so new rules never rewrite an old world. */
 export const RULES = {
   grow: 0.5, treeGrow: 0.32, algGrow: 0.3, rootGrow: 0.13, capGrass: 0.8, capTree: 1.0, capAlg: 0.95, capRoot: 0.8, intake: 0.17, mut: 0.055, mutSize: 13, wmut: 0.022, wmutSize: 11,
-  disease: 1, regen: 0.004, bite: 0.8, seedBank: 1, cost: 0.75,
+  disease: 1, regen: 0.004, bite: 1.3, seedBank: 1, cost: 0.75, alarm: 2, bugs: 0.27,
 };
 export type Rules = typeof RULES;
 
@@ -149,6 +149,7 @@ export class World {
         B = g > 1.35 ? 7 : mt > 0.7 && g < 0.6 ? 5 : g < 0.2 ? 2 : treeCap[c] > 0.5 && mt > 0.3 ? 4 : mt < 0.42 ? 6 : 3;
       }
       biome[c] = B;
+      if (w < 0.3) { const bc = rules.bugs * (0.25 + Math.min(1, grass[c] + trees[c])) * warm * fert; if (meat[c] < bc) { const d = 0.06 * (bc - meat[c]); meat[c] += d; inn += d; } }   // beetles and worms: small game that feeds whoever eats meat
       const rot = meat[c] * 0.022 * m.decay; if (rot > 0) { meat[c] -= rot; outt += rot; nutr[c] = Math.min(1.4, nutr[c] + rot * 0.3); }
       nutr[c] += (this.fertile[c] - nutr[c]) * 0.0016;
       scent[c] *= 0.72; hunter[c] *= 0.78; wear[c] *= 0.95; burrow[c] *= w > 0.05 ? 0.9 : 0.985; if (heap[c] > 0) { heap[c] *= 0.992; gr[c] = this.h0[c] + heap[c]; } ash[c] *= 0.992;
@@ -266,7 +267,7 @@ export class World {
     const { x, y, hx, hy, P, sp, alive, bucket, link, inp, S, scale, seen, callT, out, genome, id } = this, p = i * NPH, t = this.tick, X = x[i], Y = y[i], HX = hx[i], HY = hy[i], q = i * NIN, L = this.lightNow;
     const cx = X | 0, cy = Y | 0, c = cy * N + cx, noct = P[p + PH.noct], myS = S[i], mySp = sp[i];
     const dayEye = L * (1 - 0.65 * noct) + (1 - L) * (0.18 + 0.72 * noct), cover = 1 - 0.35 * this.trees[c], vis = P[p + PH.vis] * dayEye * cover, hear = P[p + PH.hear] * this.m.hush, far = Math.min(7.5, Math.max(vis, hear * 1.4)), hush = this.m.hush;
-    let kl = 0, kf = 0, kn = 0, kd = 99, sl = 0, sn = 0, sd = 99, bl = 0, bf = 0, bn = 0, bd = 99, al = 0, af = 0, an = 0, ad = 99, callS = 0, callL = 0, best = -1, bestV = 0, prey = -1, preyD = 99, mateNear = 0, ml = 0, mf = 0;
+    let kl = 0, kf = 0, kn = 0, kd = 99, sl = 0, sn = 0, sd = 99, bl = 0, bf = 0, bn = 0, bd = 99, al = 0, af = 0, an = 0, ad = 99, callS = 0, callL = 0, gn = 0, gl = 0, gf = 0, best = -1, bestV = 0, prey = -1, preyD = 99, mateNear = 0, ml = 0, mf = 0;
     const ready = this.ready(i), dietI = genome[i * GLEN + G.diet];
     const x0 = Math.max(0, ((X - far) / BS) | 0), x1 = Math.min(NBK - 1, ((X + far) / BS) | 0), y0 = Math.max(0, ((Y - far) / BS) | 0), y1 = Math.min(NBK - 1, ((Y + far) / BS) | 0);
     for (let by = y0; by <= y1; by++) for (let bx = x0; bx <= x1; bx++) for (let j = bucket[by * NBK + bx]; j >= 0; j = link[j]) {
@@ -281,6 +282,7 @@ export class World {
       if (this.smellsAlike(i, j)) { kn++; if (d < kd) { kd = d; kl = s; kf = f; } }
       else {
         const rel = S[j] / (myS + 1e-6), bigger = rel * (0.4 + P[pj + PH.eMeat]); if (bigger > 0.85) { if (nr > bn) { bn = nr; bl = s; bf = f; bd = d; } } else if (rel < 0.75) { if (d < ad) { ad = d; an = nr; al = s; af = f; } } else if (d < sd) { sd = d; sn = nr; sl = s; }
+        if (rel < 1.5 && nr > gn) { gn = nr; gl = s; gf = f; }   // the nearest meal on legs
         if (d < 2.3 + 0.4 * P[p + PH.size] && d < preyD && f > -0.2) { preyD = d; prey = j; }
       }
       if (ready && this.ready(j)) {
@@ -292,6 +294,7 @@ export class World {
     const T = this.tempAt(c), off = (T - P[p + PH.tpref]) * 4, smell = P[p + PH.smell] * this.m.scent, lx = clamp(X - HY * 1.6, 0, N - 1) | 0, ly = clamp(Y + HX * 1.6, 0, N - 1) | 0, rx = clamp(X + HY * 1.6, 0, N - 1) | 0, ry = clamp(Y - HX * 1.6, 0, N - 1) | 0;
     const ca = (clamp(ay, 0, N - 1) | 0) * N + (clamp(ax, 0, N - 1) | 0);
     inp[q] = this.E[i] / P[p + PH.emax] * 2 - 1; inp[q + 1] = fHere * 3; inp[q + 2] = (fA - fHere) * 3; inp[q + 3] = (fL - fR) * 4;
+    if (gn > 0 && P[p + PH.eMeat] > 0.3) { const k = P[p + PH.eMeat] * (0.35 + gn) * 1.2; inp[q + 2] += k * gf; inp[q + 3] += k * gl * 1.4; }   // to a meat-eater, food walks
     if (mateNear > 0) { kl = ml; kf = mf; kd = 0; }  // a willing partner is what it notices first among its kin
     inp[q + 4] = kd < 99 ? kl : 0; inp[q + 5] = kd < 99 ? kf : 0; inp[q + 6] = kn / (kn + 3); inp[q + 7] = sl * sn; inp[q + 8] = sn; inp[q + 9] = bl; inp[q + 10] = bf; inp[q + 11] = bn; inp[q + 12] = al; inp[q + 13] = af; inp[q + 14] = an;
     inp[q + 15] = clamp(off, -1.5, 1.5); inp[q + 16] = L * 2 - 1; inp[q + 17] = this.inside[ca] ? clamp((this.water[ca] - P[p + PH.legH]) * 2 + 0.2, -0.2, 1) : 1.5;
@@ -366,14 +369,15 @@ export class World {
       // temperature
       const T = this.tempAt(c), off = T - P[p + PH.tpref], ao = (off < 0 ? -off : off) - P[p + PH.tol]; if (ao > 0) { cost += ao * 0.045 * m75; if (ao > 0.16) this.hp[i] -= (ao - 0.16) * 0.06; }
       cost += 0.004 * m75 * P[p + PH.glow] * P[p + PH.glow] * m.glowcost;
-      const cs = this.scent, hs = this.hunter; cs[c] = Math.min(2, cs[c] + 0.05 * sc); if (P[p + PH.eMeat] > 0.45) hs[c] = Math.min(2, hs[c] + 0.12 * sc);
+      const cs = this.scent, hs = this.hunter; cs[c] = Math.min(2, cs[c] + 0.05 * sc * (1 - P[p + PH.eMeat])); if (P[p + PH.eMeat] > 0.45) hs[c] = Math.min(2, hs[c] + 0.12 * sc);
       // mouth
       if (out[o + 2] > 0 && !resting) {
         const j = this.prey[i];
-        if (out[o + 2] > 0.35 && j >= 0 && alive[j]) {
+        if (out[o + 2] > 0.35 && j >= 0 && alive[j] && E[i] < 0.8 * P[p + PH.emax]) {
           const dx = x[j] - x[i], dy = y[j] - y[i], d = Math.sqrt(dx * dx + dy * dy), rs2 = 1.05 + 0.4 * P[p + PH.size];
           if (d < rs2) {
-            const pj = j * NPH, shelter = burrow[(y[j] | 0) * N + (x[j] | 0)] > 0.35 && P[p + PH.size] > 0.75 ? 0.25 : 1, rel = S[i] / (S[j] + 1e-6) * 1.4, dm = rules.bite * P[p + PH.bite] * sc * shelter * (rel > 1.25 ? 1.25 : rel) / (P[pj + PH.defence] * (0.3 + 0.7 * scale[j]) + 0.12);
+            const pj = j * NPH, trail = this.scent[(y[j] | 0) * N + (x[j] | 0)], shelter = (burrow[(y[j] | 0) * N + (x[j] | 0)] > 0.35 && P[p + PH.size] > 0.75 ? 0.25 : 1) * (0.12 + 0.88 * smooth(0.15, 1.1, trail)),   // a crowd leaves a trail; a few survivors are hard to find
+              rel = S[i] / (S[j] + 1e-6) * 1.4, dm = rules.bite * P[p + PH.bite] * sc * shelter * (rel > 1.25 ? 1.25 : rel) / (P[pj + PH.defence] * (0.3 + 0.7 * scale[j]) + 0.12) / (1 + rules.alarm * this.hunter[(y[j] | 0) * N + (x[j] | 0)]);
             this.hp[j] -= dm; this.hurtBy[j] = this.id[i]; act[i] = ACT.attack; target[i] = this.id[j]; act[j] = ACT.hurt; cost += 0.012 * m75; this.hp[i] -= P[pj + PH.spine] * 0.09 / P[p + PH.defence] ;
             if (this.hp[j] <= 0) { const a = this.accOf(this.sp[i]); a.kills++; a.killsOf.set(this.sp[j], (a.killsOf.get(this.sp[j]) ?? 0) + 1); this.kills[i]++; this.die(j, 2, i); this.eatMeat(i, p, (y[j] | 0) * N + (x[j] | 0), 0.55 * P[p + PH.emax]); }
           } else this.eat(i, p, c, sc);
