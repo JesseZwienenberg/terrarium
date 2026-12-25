@@ -349,7 +349,16 @@ export const COPY: Partial<Record<FactKind, Copy>> = {
     end: END,
   },
   greener: {
-    head: ['The island greens', 'A good night for grass', '{a} per cent more green', 'Leaves, leaves, leaves'],
+    head: [
+      'The island greens',
+      'A good night for grass',
+      '{a} per cent more green',
+      'Leaves, leaves, leaves',
+      'Up it comes',
+      'Something to chew on',
+      'Plenty, for once',
+      'The lawn wants mowing',
+    ],
     lead: [
       'There is {a} per cent more plant life on the island than yesterday.',
       'Grass and trees together are up by {a} per cent since yesterday.',
@@ -358,7 +367,16 @@ export const COPY: Partial<Record<FactKind, Copy>> = {
     end: END,
   },
   barer: {
-    head: ['Slim pickings', 'The island is eaten bare', 'Where did the green go?', '{a} per cent less to eat'],
+    head: [
+      'Slim pickings',
+      'The island is eaten bare',
+      'Where did the green go?',
+      '{a} per cent less to eat',
+      'Down to the roots',
+      'An empty larder',
+      'Short commons',
+      'Thin grass',
+    ],
     lead: [
       'Plant life is down by {a} per cent since yesterday.',
       'There is {a} per cent less grass and leaf on the island than a day ago.',
@@ -493,7 +511,15 @@ export const COPY: Partial<Record<FactKind, Copy>> = {
     end: ['This newspaper will appear every morning.', 'We shall report what happens. Why it happens is up to you.'],
   },
   cause: {
-    head: ['What we die of', 'The figures'],
+    head: [
+      'What we die of',
+      'The figures',
+      'Mostly {mostly}',
+      '{n} funerals',
+      'The night’s bill',
+      'How it ended for {n}',
+      '{a} in a hundred',
+    ],
     lead: ['Of all the deaths last night, {a} in a hundred were {mostly}.'],
     more: ['That makes {n} animals.'],
     end: END,
@@ -551,28 +577,63 @@ export const BEHAVE: Record<string, [string[], string[], string[]]> = {
 };
 export const RECORDS: Record<string, [string[], string[]]> = {
   oldest: [
-    ['A great age', 'The oldest of them all', '{age} ticks: (a long life|not bad at all)'],
+    [
+      'A great age for {name} {house}',
+      '{name} {house}, the oldest of them all',
+      '{age} ticks: (a long life|not bad at all)',
+      '{days} days and still counting',
+      'Old {name}',
+      'Long live {name} {house}',
+      'The secret of {name} {house}',
+      'Older than anybody: a {sp1}',
+    ],
     [
       'The oldest animal of the night, {name} {house}, lived {a} ticks.',
       '{name} {house}, a {sp1}, saw more days than anybody else last night: {a} ticks, or {days} days and nights.',
     ],
   ],
   kids: [
-    ['Mother of {a}', 'A large family', '{a} young, and all of them hungry'],
+    [
+      '{name}, mother of {a}',
+      'A large family: the {house}s',
+      '{a} young, and all of them hungry',
+      '{name} {house} is busy',
+      'More {house}s than ever',
+      '{a} mouths for {name} to feed',
+      'Another good night for the {house}s',
+      'The nursery of {name} {house}',
+    ],
     [
       'Nobody left more young last night than {name} {house}, a {sp1}: {a} of them.',
       '{name} {house} had {a} young. That is the night’s best.',
     ],
   ],
   walked: [
-    ['The great walker', 'Round and round the island', 'A life on foot'],
+    [
+      'The great walker {name}',
+      'Round and round the island',
+      'A life on foot',
+      '{name} {house} goes for a walk',
+      'Where is {name} going?',
+      '{a} lengths of the lawn',
+      '{name} {house} cannot sit still',
+      'The restless {house}s',
+    ],
     [
       '{name} {house}, a {sp1}, walked further than anybody else: {a} lengths of the lawn, near enough.',
       'If walking were a trade, {name} {house} would have retired rich. We measured {a} paces.',
     ],
   ],
   kills: [
-    ['The terror of the night', '{a} victims', 'A dangerous animal'],
+    [
+      'The terror of the night',
+      '{a} victims',
+      'A dangerous animal',
+      'Beware of {name} {house}',
+      '{name} {house} strikes again',
+      'Best avoided: {name}',
+      'The appetite of {name} {house}',
+    ],
     ['{name} {house}, a {sp1}, killed {a} animals in one lifetime.', 'The night’s deadliest was {name} {house}. The count stands at {a}.'],
   ],
 };

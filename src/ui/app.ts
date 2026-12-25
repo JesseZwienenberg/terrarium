@@ -75,6 +75,7 @@ export class App {
   onLand: Listener[] = [];
   /** a branch from the lab under the glass; the real island waits, untouched */
   bench: IslandState | null = null;
+  benchName = '';
   msGen = 0;
   get I(): IslandState {
     return this.bench ?? this.S.islands[this.S.here];
@@ -185,7 +186,7 @@ export class App {
     this.view.setStrata(out);
   }
   plaque() {
-    this.view.stage.plaque(`${islandById(this.key).name} · day ${Math.max(1, this.I.day)}`);
+    this.view.stage.plaque(`${this.bench ? this.benchName : islandById(this.key).name} · day ${Math.max(1, this.I.day)}`);
   }
   applyFaces(q: [number, string][]) {
     for (const [id, g] of q)

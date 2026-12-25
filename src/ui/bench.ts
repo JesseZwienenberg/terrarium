@@ -1,4 +1,5 @@
 // A branch under the glass: run it ahead, reshape it, compare it. The real island waits on the shelf.
+import { islandById } from '../sim/islands.ts';
 import type { Input, LabOp } from '../contracts/index.ts';
 import type { IslandState, Specimen } from '../game/types.ts';
 import { cap, TRAIT } from '../game/words.ts';
@@ -34,6 +35,7 @@ export class Bench {
   }
   async open(bytes: Uint8Array, from: IslandState, title: string, old = false) {
     this.title = title;
+    this.a.benchName = old ? title : `Copy of ${islandById(from.id).name}`;
     await this.a.branch(bytes, from);
     document.body.classList.add('benching');
     if (!this.el.isConnected) $('hud').append(this.el);

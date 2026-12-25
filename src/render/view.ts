@@ -101,6 +101,8 @@ export class View {
   fk = 0;
   tgt = new V3(0, 0.1, 0);
   follow = 0;
+  /** seconds until the camera looks for a side from which no hill is in the way; 0 when it is content */
+  private seek = 0;
   focus: { x: number; z: number; k: number } | null = null;
   night = 0;
   time = 0;
@@ -952,6 +954,7 @@ gl_FragColor=vec4(col,mix(.36,.93,smoothstep(0.,.7,d))*smoothstep(-.004,.03,d0))
     if (id) {
       this.tz = 1;
       this.tp = 0.3;
+      this.seek = 0.8;
     } else {
       this.tp = 0.42;
       this.tz = 1;
@@ -1067,15 +1070,15 @@ gl_FragColor=vec4(col,mix(.36,.93,smoothstep(0.,.7,d))*smoothstep(-.004,.03,d0))
     c.near = Math.max(0.08, d * 0.12);
     c.far = 420;
     let up = this.pit;
-    const at = (p: number) =>
+    const at = (p: number, yaw = this.yaw) =>
       c.position.set(
-        this.tgt.x + Math.sin(this.yaw) * Math.cos(p) * d,
+        this.tgt.x + Math.sin(yaw) * Math.cos(p) * d,
         this.tgt.y + Math.sin(p) * d,
-        this.tgt.z + Math.cos(this.yaw) * Math.cos(p) * d,
+        this.tgt.z + Math.cos(yaw) * Math.cos(p) * d,
       );
     if (this.fk > 0.3) {
-      const hid = () => {
-        at(up);
+      const hid = (yaw = this.yaw) => {
+        at(up, yaw);
         const P = c.position;
         for (let s = 0.12; s <= 1; s += 0.11) {
           const x = mix(this.tgt.x, P.x, s),
@@ -1084,6 +1087,16 @@ gl_FragColor=vec4(col,mix(.36,.93,smoothstep(0.,.7,d))*smoothstep(-.004,.03,d0))
         }
         return false;
       };
+      if (f && this.seek > 0 && (this.seek -= dt) <= 0) {
+        this.seek = 0;
+        for (let k = 0; k < 13; k++) {
+          const yaw = this.ty + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.5;
+          if (!hid(yaw)) {
+            this.ty = yaw;
+            break;
+          }
+        }
+      }
       for (let k = 0; k < 9 && up < 1.25 && hid(); k++) up += 0.1;
     }
     this.raise += (up - this.pit - this.raise) * k2;
@@ -1098,6 +1111,7 @@ gl_FragColor=vec4(col,mix(.36,.93,smoothstep(0.,.7,d))*smoothstep(-.004,.03,d0))
     c.updateMatrixWorld();
     this.U.uCut.value.set(this.tgt.x, this.tgt.y, this.tgt.z, f ? this.fk : 0);
     this.post.lens(c, d, this.fk, lift);
+    this.stage.aim(this.tgt, f || this.focus ? ss(0.35, 1, this.fk) : 0);
   }
   frame(dt: number, snap = false) {
     this.time += dt;

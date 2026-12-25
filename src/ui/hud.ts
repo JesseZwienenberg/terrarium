@@ -207,12 +207,13 @@ export class Hud {
     const a = this.app;
     if (!a.S?.islands[a.S.here]) return;
     const pop = a.f?.n ?? 0;
-    const t = `${islandById(a.key).name}|${a.I.day}|${a.gen()}|${pop}`;
+    const name = a.bench ? a.benchName : islandById(a.key).name,
+      t = `${name}|${a.I.day}|${a.gen()}|${pop}`;
     if (t !== this.last) {
       this.last = t;
       clear(this.plate);
       add(this.plate, [
-        h('b', null, islandById(a.key).name),
+        h('b', null, name),
         h('span', null, `Day ${Math.max(1, a.I.day)} · generation ${a.gen().toLocaleString('en-GB')}`),
         h('span', null, `${pop} animals`),
       ]);

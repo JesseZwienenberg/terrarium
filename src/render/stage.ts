@@ -315,6 +315,8 @@ float n=fb(v*3.);c+=nt*(vec3(.001,.007,.013)*n*n);gl_FragColor=vec4(c,1.);}`,
     }
     U.uSunD.value.copy(sun.position).normalize();
     sun.position.multiplyScalar(1.5);
+    this.sunAt.copy(sun.position);
+    this.aimed = -1;
     U.uSunC.value.copy(sun.color).multiplyScalar(sun.intensity * 0.28);
     key('sky', n, fill.color);
     key('gr', n, fill.groundColor);
@@ -330,6 +332,23 @@ float n=fb(v*3.);c+=nt*(vec3(.001,.007,.013)*n*n);gl_FragColor=vec4(c,1.);}`,
     key('hor', n, U.uHor.value);
     key('deep', n, U.uDeep.value);
     key('shal', n, U.uShal.value);
+  }
+  private sunAt = new THREE.Vector3();
+  private aimed = -1;
+  /** Close to an animal the shadow map covers only its surroundings, so that small shadows stay crisp. */
+  aim(at: THREE.Vector3, close: number) {
+    if (!close && this.aimed === 0) return;
+    this.aimed = close;
+    const half = 11 * Math.pow(0.17, close),
+      s = this.sun.shadow,
+      c = s.camera;
+    this.sun.target.position.copy(at).multiplyScalar(close);
+    this.sun.target.updateMatrixWorld();
+    this.sun.position.copy(this.sunAt).add(this.sun.target.position);
+    s.bias = (-0.0006 * half) / 11;
+    s.normalBias = (0.03 * half) / 11;
+    Object.assign(c, { left: -half, right: half, top: half, bottom: -half });
+    c.updateProjectionMatrix();
   }
   shadow(size: number) {
     this.sun.castShadow = size > 0;

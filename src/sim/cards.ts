@@ -162,7 +162,7 @@ export const CARDS: Card[] = [
     id: 'bridge',
     family: 'land',
     name: 'A causeway',
-    text: 'A broad, low strip of land rises through the middle of the island’s largest water. It stays.',
+    text: 'A broad, low strip of land rises through the middle of the island’s largest water. It stays. For 200 generations the still water behind it feeds only half as many water plants.',
     gens: 0,
     apply: w => {
       let sx = 0,
@@ -183,6 +183,7 @@ export const CARDS: Card[] = [
       line(w, sx - (dy / l) * 17, sy + (dx / l) * 17, sx + (dy / l) * 17, sy - (dx / l) * 17, 5, (c, k) => {
         if (w.h0[c] < 0.22) set(w, c, w.h0[c] + (0.24 - w.h0[c]) * clamp(k * 1.8));
       });
+      w.addMod('algae', 0.5, 200);
     },
   },
   {
@@ -327,14 +328,7 @@ export const CARDS: Card[] = [
     text: 'Over a dozen animals of the commonest species fall ill at once. The disease fits its scent, and spreads by touch to animals that smell alike.',
     gens: 0,
     apply: w => {
-      const s = common(w),
-        l: number[] = [];
-      for (let i = 0; i < w.hi; i++) if (w.alive[i] && w.sp[i] === s) l.push(i);
-      for (let k = 0; k < 14 && l.length; k++) {
-        const h = l[Math.floor(next(w.rs[3]) * l.length)];
-        if (k === 0) w.outbreak(h, 0.85, 0.52);
-        else if (!w.inf[h]) w.infect(h, w.strains[w.strains.length - 1]);
-      }
+      ill(w, common(w), 14);
     },
   },
   {
@@ -366,9 +360,13 @@ export const CARDS: Card[] = [
     id: 'raft',
     family: 'arrivals',
     name: 'Strangers on a raft',
-    text: 'Forty animals of a kind this island does not know wash ashore.',
+    text: 'Forty animals of a kind this island does not know wash ashore. They bring a cough that the commonest species here has never met.',
     gens: 0,
-    apply: w => arrive(w, 'graze'),
+    apply: w => {
+      const s = common(w);
+      arrive(w, 'graze');
+      ill(w, s, 12);
+    },
   },
   {
     id: 'hunters',
@@ -382,13 +380,16 @@ export const CARDS: Card[] = [
     id: 'cousins',
     family: 'arrivals',
     name: 'Distant cousins',
-    text: 'Forty descendants of this island’s own first settlers return. They have been elsewhere for a long time.',
+    text: 'Forty descendants of this island’s own first settlers return. They have been elsewhere for a long time, and every species here catches something from them.',
     gens: 0,
     apply: w => {
       const g = w.bank.length ? fromB64(w.bank[0]) : fromB64(STOCK.graze[0]);
       const r = w.rs[5];
       for (let k = 0; k < NG; k++) g[k] = clamp(g[k] + (next(r) - 0.5) * 50, 0, 255);
-      w.ev('arrival', { sp: w.found(g, 40), v: 40 });
+      const here = [...new Set(w.sp.subarray(0, w.hi).filter((_, i) => w.alive[i]))];
+      const sp = w.found(g, 40);
+      w.ev('arrival', { sp, v: 40 });
+      for (const s of here) ill(w, s, 5);
     },
   },
   /* light */
@@ -467,6 +468,16 @@ export const CARDS: Card[] = [
     apply: w => w.addMod('swim', 2.5, 120),
   },
 ];
+/** Several animals of one species fall ill with a new disease that fits their scent. */
+function ill(w: World, species: number, count: number) {
+  const l: number[] = [];
+  for (let i = 0; i < w.hi; i++) if (w.alive[i] && w.sp[i] === species) l.push(i);
+  for (let k = 0; k < count && l.length; k++) {
+    const h = l[Math.floor(next(w.rs[3]) * l.length)];
+    if (k === 0) w.outbreak(h, 0.85, 0.52);
+    else if (!w.inf[h]) w.infect(h, w.strains[w.strains.length - 1]);
+  }
+}
 function arrive(w: World, kind: 'graze' | 'hunt') {
   const l = STOCK[kind],
     g = fromB64(l[Math.floor(next(w.rs[4]) * l.length)]);

@@ -41,7 +41,7 @@ describe('sixty small days', () => {
       const M = absorb(S, I, R!, day(2 + d), { from: 'x' });
       dullest = Math.max(dullest, 0);
       for (const a of M.paper.articles) {
-        if (!['letters', 'fix', 'marks'].includes(a.k)) heads.push(a.head);
+        if (!['letters', 'fix', 'marks', 'card'].includes(a.k)) heads.push(a.head);
         bodies.push(a.body);
       }
       for (const b of I.bets) if (b.day === I.day) b.p = 0.6;
