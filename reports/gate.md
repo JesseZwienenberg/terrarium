@@ -4,12 +4,12 @@
 
 | Requirement | Needed | Measured |  |
 |---|---|---|---|
-| Three or more species after 1,000 generations, dormant eggs untouched | at least 80% of worlds | 89% | met |
-| No species above 70% of the population for longer than 200 generations | at least 80% of worlds | 98% | met |
+| Three or more species after 1,000 generations, without dormant eggs or strangers drifting ashore | at least 80% of worlds | 87% | met |
+| No species above 70% of the population for longer than 200 generations | at least 80% of worlds | 100% | met |
 | Events worth reporting in the median night | at least 3 | 23 | met |
 | Species both appear and disappear | the typical world | 100% of worlds | met |
-| Different seeds, different ecosystems: share of the population that lives by something else, two seeds of the same island | at least 1.5 times what one world drifts in 40 generations | 20% against 9%, 51 kinds of ecosystem | met |
-| Evolved animals against the settlers they descend from, forty of each on a fresh island (403 contests) | win clearly more often than half | 81% won | met |
+| Different seeds, different ecosystems: share of the population that lives by something else, two seeds of the same island | at least 1.5 times what one world drifts in 40 generations | 20% against 9%, 50 kinds of ecosystem | met |
+| Evolved animals against the settlers they descend from, forty of each on a fresh island (405 contests) | win clearly more often than half | 81% won | met |
 | Every card has a measurable effect against controls (8 treated against 16 untouched copies on each of five islands, 40 generations, threshold corrected for 16 measures) | all 36 | 36 of 36 | met |
 | No card is always best, and none is always harmless: every one costs at least one resident species dearly somewhere | none | 0 always best, 0 always harmless | met |
 
@@ -25,8 +25,8 @@
 |---|---|---|---|---|---|---|
 | Firstholm | 41 | 98% | 100% | 4.3 | 27 | 622 |
 | Emberreach | 41 | 100% | 100% | 3.4 | 20 | 501 |
-| Palefold | 41 | 73% | 98% | 3.5 | 22 | 375 |
-| The Strands | 41 | 73% | 93% | 3.3 | 19 | 473 |
+| Palefold | 41 | 66% | 100% | 3.5 | 22 | 373 |
+| The Strands | 41 | 73% | 98% | 3.4 | 19 | 476 |
 | Twinmere | 40 | 100% | 100% | 5.7 | 27 | 563 |
 
 ## Cards
@@ -76,6 +76,6 @@ Each card was played on a settled world (generation 300) of every island. The ch
 
 ## Speed
 
-The median world took 242 ms per generation on the machine that ran this, one core: 48 seconds for a night. The page `?bench` measures the same on a phone.
+The median world took 204 ms per generation on the machine that ran this, one core: 41 seconds for a night. The page `?bench` measures the same on a phone.
 
 Made by `tools/gate.ts`, `tools/cards.ts` and `tools/report.ts`.
