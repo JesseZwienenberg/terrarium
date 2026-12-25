@@ -48,7 +48,6 @@ export class App {
   f?: ViewFrame;
   land?: LandFrame;
   busy: '' | 'night' | 'load' | 'lapse' = 'load';
-  n = 0;
   ticks = 0;
   subs = new Set<Listener>();
   listeners = {
@@ -70,6 +69,7 @@ export class App {
   showSenses = true;
   lastFaces = new Map<number, string>();
   lite = false;
+  private nextLite = 0;
   stopped = false;
   private saving: Promise<void> | null = null;
   onLand: Listener[] = [];
@@ -233,7 +233,7 @@ export class App {
     const ms = t - this.prev;
     this.prev = t;
     const dt = Math.min(0.07, Math.max(0.001, ms / 1000));
-    if (this.lite && ++this.n % 6) return;
+    if (this.lite && t < this.nextLite) return;
     if (!this.busy && t - this.lastTick > TICK_MS && !this.ticking && this.S?.islands[this.S.here]) {
       this.lastTick = t;
       void this.tick();
@@ -243,8 +243,18 @@ export class App {
       const n = this.nightNow();
       if (Math.abs(n - this.view.night) > 0.002) this.view.setNight(this.view.night + (n - this.view.night) * Math.min(1, dt * 1.5));
     }
-    this.view.frame(this.lite ? 0.06 : dt);
-    if (!this.lite && this.S.settings.tier < 0) this.view.pace(ms);
+    if (this.lite) {
+      // for tests without a graphics card: wait until the picture is really drawn, then leave four fifths of the time to everything else
+      const from = performance.now(),
+        gl = this.view.R.getContext();
+      this.view.frame(0.06);
+      gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+      const now = performance.now();
+      this.nextLite = now + Math.max(80, (now - from) * 4);
+      return;
+    }
+    this.view.frame(dt);
+    if (this.S.settings.tier < 0) this.view.pace(ms);
   };
   private async tick() {
     this.ticking = true;

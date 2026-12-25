@@ -23,6 +23,9 @@ jobs:
     # the first evening, three further days, flight mode, a crash in the night: in a real browser, by touch
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix: { part: [days, safety determinism] }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -30,7 +33,4 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run build
-      - run: mkdir -p shots && SHOTS=shots npm run e2e -- --trace off
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: screenshots, path: shots }
+      - run: npm run e2e -- ${{ matrix.part }} --trace off
