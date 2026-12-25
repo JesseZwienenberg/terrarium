@@ -1,5 +1,5 @@
 // Does every card do something, and is none of them simply good or simply bad?
-// node tools/cards.ts <part> <parts> [out]: each card on a settled world of every island, eight treated copies against sixteen untouched ones.
+// node tools/cards.ts <part> <parts> [out] [ids]: each card on a settled world of every island, eight treated copies against sixteen untouched ones.
 import fs from 'node:fs';
 import { CAUSES, G, GEN_TICKS, type GenRec } from '../src/contracts/index.ts';
 import { family } from '../src/engine/trial.ts';
@@ -29,10 +29,10 @@ function trial(start: World, island: string, card: string, copy: number): CardRo
 }
 
 if (process.argv[1].endsWith('cards.ts')) {
-  const [, , part, parts, out = '.cache/cards'] = process.argv, jobs: [string, string, number][] = [];
+  const [, , part, parts, out = '.cache/cards', only] = process.argv, jobs: [string, string, number][] = [];
   for (const { id } of ISLANDS) {
     for (let copy = 0; copy < CONTROLS; copy++) jobs.push([id, '', copy]);
-    for (const card of CARDS) for (let copy = 0; copy < TREATED; copy++) jobs.push([id, card.id, 1000 + copy]);
+    for (const card of CARDS.filter(c => !only || only.split(',').includes(c.id))) for (let copy = 0; copy < TREATED; copy++) jobs.push([id, card.id, 1000 + copy]);
   }
   const lo = Math.floor(jobs.length * +part / +parts), hi = Math.floor(jobs.length * (+part + 1) / +parts), starts = new Map<string, World>(), rows: CardRow[] = [];
   for (const [island, card, copy] of jobs.slice(lo, hi)) {
