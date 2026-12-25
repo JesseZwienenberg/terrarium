@@ -1,6 +1,6 @@
 # Is the world interesting?
 
-204 worlds of 1,000 generations, seeds 0 to 203, with no player touching them. **Not every requirement is met.**
+204 worlds of 1,000 generations, seeds 0 to 203, with no player touching them. **Every requirement is met.**
 
 | Requirement | Needed | Measured |  |
 |---|---|---|---|
@@ -10,8 +10,8 @@
 | Species both appear and disappear | the typical world | 100% of worlds | met |
 | Different seeds, different ecosystems: share of the population that lives by something else, two seeds of the same island | at least 1.5 times what one world drifts in 40 generations | 20% against 9%, 51 kinds of ecosystem | met |
 | Evolved animals against the settlers they descend from, forty of each on a fresh island (403 contests) | win clearly more often than half | 81% won | met |
-| Every card has a measurable effect against controls (8 treated against 16 untouched copies on each of five islands, 40 generations, threshold corrected for 16 measures) | all 36 | 34 of 36; not shown: Strangers on a raft, Distant cousins | **not met** |
-| No card is always best, and none is always harmless: every one costs at least one resident species dearly somewhere | none | 0 always best, 1 always harmless: A causeway | **not met** |
+| Every card has a measurable effect against controls (8 treated against 16 untouched copies on each of five islands, 40 generations, threshold corrected for 16 measures) | all 36 | 36 of 36 | met |
+| No card is always best, and none is always harmless: every one costs at least one resident species dearly somewhere | none | 0 always best, 0 always harmless | met |
 
 ![Species alive after 1,000 generations](species.svg)
 
@@ -47,7 +47,7 @@ Each card was played on a settled world (generation 300) of every island. The ch
 | The sea comes in | water up | 2.12 | under 0.001 | animals down, drowning down, wood down, trees up | 4 / 6 / 18 |
 | The sea draws back | water down | -2.11 | under 0.001 | marsh and shore up, grass up, animals up, wood down | 6 / 3 / 18 |
 | A new spring | water up | 1.76 | under 0.001 | marsh and shore up, grass up, trees up, wood down | 3 / 6 / 18 |
-| A causeway | water down | -1.57 | under 0.001 | marsh and shore up, trees up, animals up | 3 / 0 / 18 |
+| A causeway | water down | -1.60 | under 0.001 | body size up, meat-eaters up, marsh and shore up, grass down | 5 / 4 / 18 |
 | A ravine opens | water up | 2.08 | under 0.001 | marsh and shore up, drowning up, grass up, animals down | 4 / 9 / 18 |
 | A wall of rock | animals down | -1.05 | under 0.001 | grass up, wood down, hunger up, species down | 1 / 7 / 18 |
 | Landslide | hunger down | -0.72 | under 0.001 |  | 2 / 3 / 18 |
@@ -62,9 +62,9 @@ Each card was played on a settled world (generation 300) of every island. The ch
 | A fever | illness up | 0.90 | under 0.001 |  | 2 / 3 / 18 |
 | A stray pox | grass up | 0.67 | 0.002 |  | 1 / 1 / 18 |
 | Clean, dry air | animals down | -2.09 | under 0.001 | trees down, water down, marsh and shore down, wood down | 7 / 10 / 18 |
-| Strangers on a raft | body size up | 0.40 | 0.040 |  | 2 / 1 / 18 |
+| Strangers on a raft | illness up | 0.92 | under 0.001 | hunger down | 1 / 1 / 18 |
 | Teeth on a raft | hunger down | -0.86 | under 0.001 |  | 2 / 1 / 18 |
-| Distant cousins | trees up | 0.31 | 0.102 |  | 2 / 1 / 18 |
+| Distant cousins | illness up | 1.28 | under 0.001 | trees up, grass up | 2 / 1 / 18 |
 | Long nights | night activity up | 2.12 | under 0.001 | animals down, grass down, body size down, wood up | 3 / 9 / 18 |
 | White nights | night activity down | -2.12 | under 0.001 | heat and cold up, wood down, drowning down, calls up | 4 / 2 / 18 |
 | A smoked glass | night activity up | 2.12 | under 0.001 | animals down, calls down, heat and cold down, body size down | 1 / 12 / 18 |
@@ -76,6 +76,6 @@ Each card was played on a settled world (generation 300) of every island. The ch
 
 ## Speed
 
-The median world took 216 ms per generation on the machine that ran this, one core: 43 seconds for a night. The page `?bench` measures the same on a phone.
+The median world took 242 ms per generation on the machine that ran this, one core: 48 seconds for a night. The page `?bench` measures the same on a phone.
 
 Made by `tools/gate.ts`, `tools/cards.ts` and `tools/report.ts`.
