@@ -151,7 +151,7 @@ export class World {
       biome[c] = B;
       const rot = meat[c] * 0.022 * m.decay; if (rot > 0) { meat[c] -= rot; outt += rot; nutr[c] = Math.min(1.4, nutr[c] + rot * 0.3); }
       nutr[c] += (this.fertile[c] - nutr[c]) * 0.0016;
-      scent[c] *= 0.72; hunter[c] *= 0.78; wear[c] *= 0.975; burrow[c] *= w > 0.05 ? 0.9 : 0.9985; if (heap[c] > 0) { heap[c] *= 0.9994; gr[c] = this.h0[c] + heap[c]; } ash[c] *= 0.992;
+      scent[c] *= 0.72; hunter[c] *= 0.78; wear[c] *= 0.95; burrow[c] *= w > 0.05 ? 0.9 : 0.985; if (heap[c] > 0) { heap[c] *= 0.992; gr[c] = this.h0[c] + heap[c]; } ash[c] *= 0.992;
     }
     this.ledgerIn += inn; this.ledgerOut += outt;
   }
@@ -452,7 +452,7 @@ export class World {
   erupt(str: number, ex?: number, ey?: number) {
     let top = 0; if (ex === undefined) { for (let c = 0; c < NC; c++) if (this.inside[c] && this.h0[c] > this.h0[top]) top = c; ex = top % N; ey = (top / N) | 0; } const X = ex, Y = ey!, rad = 5 + 5 * str;
     this.ev('volcano', { x: X, y: Y, v: str }); this.ashT = Math.min(1, this.ashT + 0.75 * str);
-    for (let y = 1; y < N - 1; y++) for (let x = 1; x < N - 1; x++) { const c = y * N + x, d = Math.sqrt((x - X) * (x - X) + (y - Y) * (y - Y)); this.ash[c] = Math.min(1, this.ash[c] + str * bell(d / (rad * 2.2))); if (d > rad) { continue; } const k = 1 - d / rad; this.h0[c] += 0.5 * str * k; this.gr[c] = this.h0[c] + this.heap[c]; for (const f of [this.grass, this.trees, this.roots]) { const b = f[c] * Math.min(1, k * 1.6); f[c] -= b; this.ledgerOut += b; } this.nutr[c] = Math.min(1.4, this.nutr[c] + 0.5 * k); }
+    for (let y = 1; y < N - 1; y++) for (let x = 1; x < N - 1; x++) { const c = y * N + x, d = Math.sqrt((x - X) * (x - X) + (y - Y) * (y - Y)); this.ash[c] = Math.min(1, this.ash[c] + str * bell(d / (rad * 2.2))); if (d > rad) { continue; } const k = 1 - d / rad; this.h0[c] = Math.max(this.h0[c], Math.min(3.3, this.h0[c] + 0.5 * str * k)); this.gr[c] = this.h0[c] + this.heap[c]; for (const f of [this.grass, this.trees, this.roots]) { const b = f[c] * Math.min(1, k * 1.6); f[c] -= b; this.ledgerOut += b; } this.nutr[c] = Math.min(1.4, this.nutr[c] + 0.5 * k); }
     for (let i = 0, e = this.hi; i < e; i++) if (this.alive[i]) { const dx = this.x[i] - X, dy = this.y[i] - Y; if (Math.sqrt(dx * dx + dy * dy) < rad * 0.75) this.die(i, 7); } this.slopes();
   }
   /** Species are clusters that still exchange genes: animals are linked when a pairing between them could work, and a cluster is whatever hangs together. */
