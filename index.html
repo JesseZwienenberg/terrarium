@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Terrarium</title>
+    <meta
+      name="description"
+      content="A living miniature world under a glass dome, in which creatures really evolve, also while you are not looking."
+    />
+    <meta name="theme-color" content="#1d1512" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./icon-192.png" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #1d1512;
+      }
+      #boot {
+        position: fixed;
+        inset: 0;
+        z-index: 50;
+        background: #1d1512;
+        transition: opacity 1s;
+      }
+      #boot.off {
+        opacity: 0;
+        pointer-events: none;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="c" aria-label="The dome. Drag to turn, pinch to zoom, tap an animal to follow it."></canvas>
+    <div id="hud"></div>
+    <div id="sheets"></div>
+    <div id="toast" role="status"></div>
+    <div id="boot" aria-hidden="true"></div>
+    <noscript>Terrarium needs JavaScript.</noscript>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

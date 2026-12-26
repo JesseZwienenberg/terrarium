@@ -1,0 +1,7 @@
+dist
+public
+reports
+docs
+.cache
+*.md
+package-lock.json

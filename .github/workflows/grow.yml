@@ -1,0 +1,104 @@
+# Grows what the game ships with: the Old Dome (6,000 generations) and the starting worlds of the challenges, and explores or solves those challenges.
+# Runs when .github/grow-run changes; the words in that file say what to do: old, starts, explore, solve.
+name: Grow
+on:
+  push:
+    paths: ['.github/grow-run']
+permissions:
+  contents: write
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: { what: '${{ steps.r.outputs.what }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - id: r
+        run: echo "what=$(head -1 .github/grow-run)" >> "$GITHUB_OUTPUT"
+  old:
+    needs: plan
+    if: contains(needs.plan.outputs.what, 'old')
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        island: [firstholm, twinmere]
+        seeds: ['1851 1852 1853 1854']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: for s in ${{ matrix.seeds }}; do node tools/old-dome.ts 6000 ${{ matrix.island }} $s | tail -3 & done; wait
+      - uses: actions/upload-artifact@v4
+        with: { name: 'old-${{ matrix.island }}', path: .cache, include-hidden-files: true }
+  starts:
+    needs: plan
+    if: contains(needs.plan.outputs.what, 'starts')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: for s in meadow ember pale wet; do node tools/puzzles.ts starts $s & done; wait; test $(ls public/starts | wc -l) = 4
+      - uses: actions/upload-artifact@v4
+        with: { name: starts, path: public/starts }
+  explore:
+    needs: [plan, starts]
+    if: always() && contains(needs.plan.outputs.what, 'explore')
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        start: [meadow, ember, pale, wet]
+        kind: ['', '64']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with: { name: starts, path: public/starts }
+      - run: for i in 0 1 2 3; do node tools/puzzles.ts explore ${{ matrix.start }} $i 4 ${{ matrix.kind }} & done; wait
+      # the findings go into the log, where they can be read without downloading anything
+      - run: node -e "const fs=require('fs'),z=require('zlib');const a=fs.readdirSync('.cache/explore').flatMap(f=>JSON.parse(fs.readFileSync('.cache/explore/'+f)));const s=z.brotliCompressSync(JSON.stringify(a)).toString('base64');for(let i=0;i<s.length;i+=4000)console.log('DATA'+s.slice(i,i+4000))"
+  solve:
+    needs: [plan, starts]
+    if: always() && contains(needs.plan.outputs.what, 'solve')
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with: { name: starts, path: public/starts }
+      - run: for i in 0 1 2 3; do node tools/puzzles.ts solve $((${{ matrix.part }} * 4 + i)) 24 & done; wait
+      - uses: actions/upload-artifact@v4
+        with: { name: 'solve-${{ matrix.part }}', path: .cache/solve, include-hidden-files: true }
+  commit:
+    needs: [old, starts, explore, solve]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: '${{ github.ref_name }}' }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with: { name: starts, path: public/starts }
+      - uses: actions/download-artifact@v4
+        with: { pattern: old-*, path: .cache, merge-multiple: true }
+      - uses: actions/download-artifact@v4
+        with: { pattern: solve-*, path: .cache/solve, merge-multiple: true }
+      - run: node tools/pick-old.ts; if [ -d .cache/solve ]; then node tools/puzzles.ts report || true; fi
+      - run: |
+          git config user.name github-actions
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add public reports 2>/dev/null; git add public; git diff --cached --quiet || (git commit -m "Grown: $(head -1 .github/grow-run)" && git pull --rebase && git push)

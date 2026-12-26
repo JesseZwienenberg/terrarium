@@ -1,0 +1,33 @@
+{
+  "name": "terrarium",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --port 4173",
+    "test": "vitest run",
+    "e2e": "playwright test",
+    "founders": "node tools/founders.ts",
+    "gate": "node tools/gate.ts",
+    "old-dome": "node tools/old-dome.ts"
+  },
+  "dependencies": {
+    "@fontsource/alegreya-sans": "^6.0.0",
+    "@fontsource/caveat": "^6.0.0",
+    "@fontsource/im-fell-double-pica": "^6.0.0",
+    "@fontsource/im-fell-double-pica-sc": "^6.0.0",
+    "@fontsource/old-standard-tt": "^6.0.0",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.63.0",
+    "@types/node": "^26.6.12",
+    "@types/three": "^0.188.0",
+    "prettier": "^3.10.3",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}

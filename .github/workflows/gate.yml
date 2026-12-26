@@ -1,0 +1,64 @@
+# The long check: 200 worlds of 1,000 generations, evolved animals against their ancestors, and every card against controls.
+# Runs when .github/gate-run changes, or by hand. The report is committed to the branch it ran on.
+name: Gate
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/gate-run']
+permissions:
+  contents: write
+concurrency:
+  group: gate-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  worlds:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: for i in 0 1 2 3; do node tools/gate.ts run $((${{ matrix.part }} * 12 + i * 3)) $((${{ matrix.part }} * 12 + i * 3 + 3)) 1000 .cache/gate & done; wait
+      - uses: actions/upload-artifact@v4
+        with: { name: 'worlds-${{ matrix.part }}', path: .cache/gate, include-hidden-files: true }
+  cards:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: for i in 0 1 2 3; do node tools/cards.ts $((${{ matrix.part }} * 4 + i)) 12 .cache/cards & done; wait
+      - uses: actions/upload-artifact@v4
+        with: { name: 'cards-${{ matrix.part }}', path: .cache/cards, include-hidden-files: true }
+  report:
+    needs: [worlds, cards]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: '${{ github.ref_name }}' }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - uses: actions/download-artifact@v4
+        with: { pattern: worlds-*, path: .cache/gate, merge-multiple: true }
+      - uses: actions/download-artifact@v4
+        with: { pattern: cards-*, path: .cache/cards, merge-multiple: true }
+      - id: gate
+        continue-on-error: true
+        run: node tools/report.ts
+      - run: |
+          node tools/pack-results.ts
+          git config user.name github-actions
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add reports && git commit -m "Gate report" && git pull --rebase && git push
+      - if: steps.gate.outcome == 'failure'
+        run: exit 1
